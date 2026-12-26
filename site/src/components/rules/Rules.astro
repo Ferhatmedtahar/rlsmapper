@@ -1,0 +1,85 @@
+---
+import { RULE_CATALOG } from "@rlsmapper/core/catalog";
+import { SITE } from "../../data/site";
+
+const groups = [
+  { kind: "code", title: "In your app code" },
+  { kind: "database", title: "In your database" },
+] as const;
+const href = (kind: string, folder: string) => `${SITE.repo}/tree/main/packages/core/src/rules/${kind}/${folder}`;
+---
+
+<section id="rules" class="section container" aria-labelledby="rules-title">
+  <h2 id="rules-title">{RULE_CATALOG.length} checks</h2>
+  {
+    groups.map((group) => (
+      <div class="group">
+        <h3>{group.title}</h3>
+        <ul>
+          {RULE_CATALOG.filter((r) => r.kind === group.kind).map((rule) => (
+            <li>
+              <a class="row" href={href(rule.kind, rule.folder)}>
+                <code>{rule.id}</code>
+                <span class="title">{rule.title}</span>
+                <span class="summary">{rule.summary}</span>
+                {rule.severity === "critical" && <span class="badge">critical</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</section>
+
+<style>
+  .group {
+    margin-top: 3rem;
+  }
+  h3 {
+    margin: 0 0 0.75rem;
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-line);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(12rem, 1fr) 2fr auto;
+    gap: 1rem;
+    align-items: baseline;
+    min-height: 44px;
+    padding: 1rem 0.5rem;
+    border-bottom: 1px solid var(--color-line);
+    text-decoration: none;
+    transition: background-color 160ms;
+  }
+  .row:hover,
+  .row:focus-visible {
+    background: var(--color-surface);
+  }
+  code {
+    color: var(--color-brand);
+  }
+  .summary {
+    color: var(--color-muted);
+  }
+  .badge {
+    font-size: var(--text-small);
+    color: var(--color-danger);
+  }
+  @media (max-width: 48rem) {
+    .row {
+      grid-template-columns: 3rem 1fr;
+    }
+    .summary,
+    .badge {
+      grid-column: 2;
+    }
+  }
+</style>
