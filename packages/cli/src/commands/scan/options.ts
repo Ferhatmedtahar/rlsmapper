@@ -11,6 +11,7 @@ export interface ScanCliOptions {
   staged: boolean;
   showInfo: boolean;
   color: boolean;
+  useBaseline: boolean;
   files: { json?: string; markdown?: string; sarif?: string };
 }
 
@@ -35,6 +36,7 @@ export function parseScanOptions(args: string[]): ScanCliOptions {
       staged: { type: "boolean", default: false },
       "show-info": { type: "boolean", default: false },
       "no-color": { type: "boolean", default: false },
+      "no-baseline": { type: "boolean", default: false },
       json: { type: "string" },
       markdown: { type: "string" },
       sarif: { type: "string" },
@@ -48,6 +50,7 @@ export function parseScanOptions(args: string[]): ScanCliOptions {
     schema: oneOf(values.schema, SCHEMA, "auto", "--schema"),
     staged: values.staged ?? false,
     showInfo: values["show-info"] ?? false,
+    useBaseline: !values["no-baseline"],
     color: !values["no-color"] && !process.env.NO_COLOR && process.stdout.isTTY === true,
     files: { json: values.json, markdown: values.markdown, sarif: values.sarif },
   };

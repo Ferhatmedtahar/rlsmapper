@@ -13,6 +13,8 @@ export async function runScan(args: string[]): Promise<number> {
   if (staged && staged.length === 0) return 0;
   const result = await scan(root, {
     schema: opts.schema,
+    useBaseline: opts.useBaseline,
+    cacheSchema: opts.staged,
     ...(staged ? { onlyFiles: staged, includeDatabase: staged.some((f) => MIGRATION.test(f)) } : {}),
   });
   writeOutputs(result, opts);

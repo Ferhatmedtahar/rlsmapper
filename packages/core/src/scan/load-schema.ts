@@ -1,6 +1,7 @@
 import type { RlsmapperConfig } from "../project/config.js";
 import { findMigrationFiles } from "../project/migration-files.js";
 import { DEFAULT_EXPOSED_SCHEMAS, readSupabaseConfig } from "../project/supabase-config.js";
+import { cacheKey, readCachedSchema, writeCachedSchema } from "../schema/migrations/cache.js";
 import { loadSchemaFromMigrations } from "../schema/migrations/replay.js";
 import type { SchemaSnapshot } from "../schema/model.js";
 import { readSnapshot, SNAPSHOT_PATH, snapshotAgeDays } from "../schema/snapshot/store.js";
@@ -18,12 +19,22 @@ export function exposedSchemasFor(root: string, config: RlsmapperConfig): string
   return config.exposedSchemas ?? readSupabaseConfig(root).exposedSchemas ?? DEFAULT_EXPOSED_SCHEMAS;
 }
 
-export async function loadSchema(root: string, config: RlsmapperConfig, mode: SchemaMode): Promise<LoadedSchema> {
+async function replayWithCache(root: string, files: string[], exposed: string[], useCache: boolean): Promise<SchemaSnapshot> {
+  if (!useCache) return loadSchemaFromMigrations(root, files, exposed);
+  const key = cacheKey(root, files, exposed);
+  const cached = readCachedSchema(root, key);
+  if (cached) return cached;
+  const snapshot = await loadSchemaFromMigrations(root, files, exposed);
+  writeCachedSchema(root, key, snapshot);
+  return snapshot;
+}
+
+export async function loadSchema(root: string, config: RlsmapperConfig, mode: SchemaMode, useCache = false): Promise<LoadedSchema> {
   const none: LoadedSchema = { snapshot: null, label: "none", files: 0, warnings: [] };
   if (mode === "none") return none;
   const migrations = mode === "snapshot" ? [] : findMigrationFiles(root);
   if (migrations.length) {
-    const snapshot = await loadSchemaFromMigrations(root, migrations, exposedSchemasFor(root, config));
+    const snapshot = await replayWithCache(root, migrations, exposedSchemasFor(root, config), useCache);
     const dir = migrations[0]!.split("/").slice(0, -1).join("/");
     return { snapshot, label: dir, files: migrations.length, warnings: snapshot.warnings };
   }

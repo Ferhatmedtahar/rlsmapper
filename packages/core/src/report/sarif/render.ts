@@ -23,7 +23,7 @@ function result(f: Finding) {
 }
 
 export function renderSarif(scanResult: ScanResult, version: string): string {
-  const findings = scanResult.findings.filter((f) => f.severity !== "info");
+  const findings = scanResult.findings.filter((f) => f.severity !== "info" && !f.baselined);
   const rules = [...new Map(findings.map((f) => [f.rule, f])).values()].map((f) => ({
     id: f.rule,
     name: f.title,

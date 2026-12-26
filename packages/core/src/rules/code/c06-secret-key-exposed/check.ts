@@ -18,7 +18,7 @@ export function check(ctx: CodeContext): Finding[] {
       message: e.message,
       fix: "Keep the secret key in a server-only variable without the NEXT_PUBLIC_ prefix, use it only in server code, and rotate it if it was ever exposed.",
       location: { file: e.file, line: e.line },
-      symbol: `line-${e.line}`,
+      symbol: e.key,
     }),
   );
 }
