@@ -4,7 +4,7 @@ import { parseScanOptions } from "./options.js";
 import { writeOutputs } from "./output.js";
 import { stagedFiles } from "./staged.js";
 
-const MIGRATION = /^supabase\/(migrations|schemas)\/.+\.sql$/;
+const MIGRATION = /(^|\/)supabase\/(migrations|schemas)\/.+\.sql$/;
 
 export async function runScan(args: string[]): Promise<number> {
   const opts = parseScanOptions(args);
