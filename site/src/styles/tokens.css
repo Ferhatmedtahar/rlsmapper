@@ -1,0 +1,23 @@
+:root {
+  --color-bg: #121212;
+  --color-surface: #1c1c1c;
+  --color-line: #2e2e2e;
+  --color-text: #ededed;
+  --color-muted: #a0a0a0;
+  --color-brand: #3ecf8e;
+  --color-brand-text: #0b2a1c;
+  --color-danger: #f87171;
+
+  --font-display: "Bricolage Grotesque Variable", serif;
+  --font-body: "Hanken Grotesk Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+
+  --text-display: clamp(2.25rem, 5.5vw, 4.5rem);
+  --text-body: 1.0625rem;
+  --text-small: 0.875rem;
+
+  --radius: 6px;
+  --space: clamp(4rem, 10vw, 8rem);
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}

@@ -1,0 +1,29 @@
+{
+  "name": "rlsmapper-monorepo",
+  "private": true,
+  "description": "Find every Next.js endpoint that bypasses Supabase RLS, before it ships.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "scan:leaky": "pnpm --filter rlsmapper exec tsx src/index.ts scan ../../fixtures/notes-leaky",
+    "scan:safe": "pnpm --filter rlsmapper exec tsx src/index.ts scan ../../fixtures/notes-safe"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "pnpm": {
+    "ignoredBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

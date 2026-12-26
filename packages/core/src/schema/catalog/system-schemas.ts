@@ -1,0 +1,23 @@
+/** Schemas that belong to Postgres, Supabase services or extensions, never to the app. */
+export const SYSTEM_SCHEMAS = [
+  "pg_catalog",
+  "information_schema",
+  "pg_toast",
+  "auth",
+  "storage",
+  "extensions",
+  "graphql",
+  "graphql_public",
+  "realtime",
+  "supabase_functions",
+  "supabase_migrations",
+  "vault",
+  "net",
+  "pgsodium",
+  "pgsodium_masks",
+  "cron",
+  "pgbouncer",
+  "pgtle",
+  "_realtime",
+  "_analytics",
+];

@@ -1,0 +1,22 @@
+$ npx rlsmapper scan
+
+Schema     supabase/migrations · 3 tables · 3 policies
+Endpoints  5 found
+
+Endpoints that bypass RLS
+  PATCH app/api/notes/[id]/route.ts       notes     no user check
+  POST app/api/notes/route.ts             notes     getSession only
+  GET app/api/notes/[id]/route.ts         notes     user checked
+  edge function send-digest               notes     no user check
+
+Findings
+  HIGH     C02  Secret-key query with no user check
+             Uses the secret key on notes without checking who is calling.
+             app/api/notes/[id]/route.ts:22
+
+  HIGH     S03  Null hole: policy lets anonymous callers in
+             Policy "edit own notes" passes when auth.uid() is null.
+             supabase/migrations
+
+3 critical, 7 high, 2 medium
+9 blocking

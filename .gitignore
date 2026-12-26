@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+# Local env files: never commit credentials
+.env
+.env.*
+!.env.example
+# Fixture env files are fake and are needed by tests
+!fixtures/**/.env.local

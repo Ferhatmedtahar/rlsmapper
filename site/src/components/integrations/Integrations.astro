@@ -1,0 +1,47 @@
+---
+import { INTEGRATIONS } from "../../data/integrations";
+import { SITE } from "../../data/site";
+---
+
+<section id="integrations" class="section container" aria-labelledby="integrations-title">
+  <h2 id="integrations-title">Where it runs</h2>
+  <ul>
+    {
+      INTEGRATIONS.map((item) => (
+        <li>
+          <a class="row" href={`${SITE.repo}/tree/main/${item.href}`}>
+            <span class="name">{item.name}</span>
+            <code>{item.detail}</code>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  ul {
+    margin: 3rem 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-line);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    min-height: 44px;
+    padding: 1.25rem 0.5rem;
+    border-bottom: 1px solid var(--color-line);
+    text-decoration: none;
+    transition: background-color 160ms;
+  }
+  .row:hover,
+  .row:focus-visible {
+    background: var(--color-surface);
+  }
+  code {
+    color: var(--color-muted);
+  }
+</style>
