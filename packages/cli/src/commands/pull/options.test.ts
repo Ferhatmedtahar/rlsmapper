@@ -11,6 +11,7 @@ describe("parsePullOptions", () => {
       dir: ".",
       envName: "PROD_RO_URL",
       caFile: "ca.pem",
+      check: false,
     });
   });
 });

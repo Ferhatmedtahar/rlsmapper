@@ -17,6 +17,15 @@ inputs:
   sarif-file:
     description: Where to write the SARIF report. Upload it with github/codeql-action/upload-sarif.
     default: rlsmapper.sarif
+  comment:
+    description: Post the report as one pull request comment, updated on each push. Needs pull-requests write.
+    default: "false"
+  check-live-schema:
+    description: Compare the live schema with .rlsmapper/schema.json first. Needs the RLSMAPPER_DATABASE_URL env var.
+    default: "false"
+  github-token:
+    description: Token used to post the comment.
+    default: ${{ github.token }}
 
 outputs:
   sarif-file:
@@ -48,4 +57,9 @@ runs:
         FAIL_ON: ${{ inputs.fail-on }}
         SCHEMA: ${{ inputs.schema }}
         SARIF_FILE: ${{ inputs.sarif-file }}
+        CHECK_LIVE_SCHEMA: ${{ inputs.check-live-schema }}
+        POST_COMMENT: ${{ inputs.comment }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        ACTION_DIR: ${{ github.action_path }}
       run: bash "${{ github.action_path }}/scan.sh"
