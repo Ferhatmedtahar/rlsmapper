@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { runBaseline } from "./commands/baseline/command.js";
 import { runInit } from "./commands/init/command.js";
+import { runTest } from "./commands/test/command.js";
 import { runHelp } from "./commands/help/command.js";
 import { runPull } from "./commands/pull/command.js";
 import { runScan } from "./commands/scan/command.js";
@@ -11,6 +12,7 @@ const COMMANDS: Record<string, (args: string[]) => number | Promise<number>> = {
   pull: runPull,
   baseline: runBaseline,
   init: runInit,
+  test: runTest,
   help: runHelp,
 };
 

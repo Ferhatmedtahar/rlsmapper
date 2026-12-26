@@ -25,6 +25,11 @@ export interface ColumnInfo {
   type: string;
   /** Whether the authenticated role can UPDATE this column. */
   authenticatedCanUpdate: boolean;
+  notNull?: boolean;
+  hasDefault?: boolean;
+  primaryKey?: boolean;
+  /** "schema.table" this column references, when it is a foreign key. */
+  references?: string;
 }
 
 export interface TableInfo {

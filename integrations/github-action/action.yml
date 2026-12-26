@@ -23,6 +23,9 @@ inputs:
   check-live-schema:
     description: Compare the live schema with .rlsmapper/schema.json first. Needs the RLSMAPPER_DATABASE_URL env var.
     default: "false"
+  two-user-test:
+    description: Start a local Supabase in the runner and run rlsmapper test (D01 to D03). Needs supabase/config.toml.
+    default: "false"
   github-token:
     description: Token used to post the comment.
     default: ${{ github.token }}
@@ -63,3 +66,17 @@ runs:
         PR_NUMBER: ${{ github.event.pull_request.number }}
         ACTION_DIR: ${{ github.action_path }}
       run: bash "${{ github.action_path }}/scan.sh"
+
+    - name: Set up the Supabase CLI
+      if: inputs.two-user-test == 'true'
+      uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+      with:
+        version: latest
+
+    - name: Two-user test
+      if: inputs.two-user-test == 'true'
+      shell: bash
+      working-directory: ${{ inputs.path }}
+      env:
+        RLSMAPPER_CLI: ${{ github.action_path }}/../../packages/cli/dist/index.js
+      run: bash "${{ github.action_path }}/two-user-test.sh"

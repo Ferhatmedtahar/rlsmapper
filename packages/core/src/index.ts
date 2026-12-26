@@ -16,3 +16,4 @@ export { CODE_RULES } from "./rules/code/index.js";
 export { writeBaseline, readBaseline, BASELINE_PATH } from "./baseline/store.js";
 export { compareSnapshots, type DriftItem } from "./schema/drift/compare.js";
 export { readSnapshot } from "./schema/snapshot/store.js";
+export { runDynamicTests, type DynamicResult } from "./dynamic/run.js";
