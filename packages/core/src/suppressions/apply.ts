@@ -41,7 +41,7 @@ export function applySuppressions(root: string, findings: Finding[]): Finding[] 
       message: `The rlsmapper-ignore comment for ${ignore.rules.join(", ")} has no reason, so it was not applied.`,
       fix: "Write the reason after a colon, e.g. // rlsmapper-ignore C03: admin-only route, checked in layout",
       location: { file: f.location.file, line: ignore.line },
-      symbol: `line-${ignore.line}`,
+      symbol: ignore.rules.join(","),
     });
     extra.set(missing.fingerprint, missing);
     return f;

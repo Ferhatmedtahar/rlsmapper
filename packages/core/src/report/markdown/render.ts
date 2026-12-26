@@ -14,7 +14,7 @@ export function renderMarkdown(result: ScanResult, failOn: Severity): string {
     for (const r of rows) out.push(`| ${cell(r.label)} | ${cell(r.targets)} | ${r.risky ? `**${r.guard}**` : r.guard} |`);
     out.push("");
   }
-  const visible = result.findings.filter((f) => !f.suppressed && f.severity !== "info");
+  const visible = result.findings.filter((f) => !f.suppressed && !f.baselined && f.severity !== "info");
   if (visible.length) {
     out.push("### Findings", "", "| Severity | Rule | Where | What |", "| --- | --- | --- | --- |");
     for (const f of visible) {

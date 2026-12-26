@@ -13,3 +13,4 @@ export { renderMarkdown } from "./report/markdown/render.js";
 export { renderSarif } from "./report/sarif/render.js";
 export { DATABASE_RULES } from "./rules/database/index.js";
 export { CODE_RULES } from "./rules/code/index.js";
+export { writeBaseline, readBaseline, BASELINE_PATH } from "./baseline/store.js";

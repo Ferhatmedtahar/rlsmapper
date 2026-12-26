@@ -43,7 +43,7 @@ export function renderTerminal(result: ScanResult, opts: TerminalOptions): strin
     out.push("");
   }
 
-  const visible = result.findings.filter((f) => !f.suppressed && (opts.showInfo || f.severity !== "info"));
+  const visible = result.findings.filter((f) => !f.suppressed && !f.baselined && (opts.showInfo || f.severity !== "info"));
   if (visible.length) {
     out.push(p.bold("Findings"));
     for (const f of visible) out.push(...findingLines(f, p), "");
@@ -52,7 +52,7 @@ export function renderTerminal(result: ScanResult, opts: TerminalOptions): strin
   for (const w of [...result.warnings, ...s.warnings]) out.push(p.yellow(`warning: ${w}`));
   const summary = summarize(result.findings, opts.failOn);
   out.push(
-    `${countsText(summary)}${summary.suppressed ? ` · ${summary.suppressed} suppressed` : ""}`,
+    `${countsText(summary)}${summary.suppressed ? ` · ${summary.suppressed} suppressed` : ""}${summary.baselined ? ` · ${summary.baselined} in baseline` : ""}`,
     summary.blocking ? p.red(`${summary.blocking} blocking`) : p.green("Nothing blocking"),
   );
   return out.join("\n");

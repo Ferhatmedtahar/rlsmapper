@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { loadSchemaFromMigrations } from "../../schema/migrations/replay.js";
+import { replayInProcess as loadSchemaFromMigrations } from "../../schema/migrations/replay-in-process.js";
 import { DATABASE_RULES } from "./index.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));

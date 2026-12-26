@@ -1,56 +1,42 @@
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { PGlite } from "@electric-sql/pglite";
-import { SUPABASE_BOOTSTRAP_SQL } from "./bootstrap.js";
-import { readCatalog } from "../catalog/read-catalog.js";
+import { Worker } from "node:worker_threads";
 import type { SchemaSnapshot } from "../model.js";
-import { splitSql } from "./split.js";
 
-/** Statements that would change the replay session rather than the schema. */
-const SKIP = [
-  /^(begin|start\s+transaction|commit|end|rollback|savepoint|release)\b/i,
-  /^create\s+extension\b/i,
-  /^(set|reset)\s+(local\s+|session\s+)?role\b/i,
-  /^set\s+session\s+authorization\b/i,
-  /^(set|reset)\s+(local\s+|session\s+)?search_path\b/i,
-  /^select\s+pg_catalog\.set_config\s*\(\s*'search_path'/i,
-];
+export const REPLAY_TIMEOUT_MS = Number(process.env.RLSMAPPER_REPLAY_TIMEOUT_MS ?? 60_000);
+
+function workerUrl(): { url: URL; execArgv: string[] } {
+  const fromSource = import.meta.url.endsWith(".ts");
+  return {
+    url: new URL(fromSource ? "./worker.ts" : "./worker.js", import.meta.url),
+    execArgv: fromSource ? ["--import", "tsx"] : [],
+  };
+}
 
 /**
- * Replays migration files into an in-memory Postgres (PGlite, WebAssembly).
- * Nothing touches a real database and nothing leaves the process.
+ * Replays migrations in a worker thread with a time limit, because PGlite
+ * ignores statement_timeout and a migration that never ends would hang the scan.
  */
-export async function loadSchemaFromMigrations(
+export function loadSchemaFromMigrations(
   root: string,
   files: string[],
   exposedSchemas: string[],
+  timeoutMs = REPLAY_TIMEOUT_MS,
 ): Promise<SchemaSnapshot> {
-  const db = new PGlite();
-  try {
-    await db.exec(SUPABASE_BOOTSTRAP_SQL);
-    const warnings: string[] = [];
-    for (const rel of files) {
-      const sql = readFileSync(path.join(root, rel), "utf8");
-      const statements = splitSql(sql);
-      for (let i = 0; i < statements.length; i++) {
-        const stmt = stripLeadingComments(statements[i]!);
-        if (SKIP.some((re) => re.test(stmt))) continue;
-        try {
-          await db.exec(stmt);
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : String(err);
-          warnings.push(`${rel} statement ${i + 1}: ${msg.split("\n")[0]}`);
-        }
-      }
-      // A migration may change search_path for its own statements; reset it.
-      await db.exec(`set search_path = "$user", public, extensions;`);
-    }
-    return await readCatalog(db, { source: "migrations", exposedSchemas, warnings });
-  } finally {
-    await db.close();
-  }
-}
-
-function stripLeadingComments(stmt: string): string {
-  return stmt.replace(/^(\s*(--[^\n]*\n|\/\*[\s\S]*?\*\/))*\s*/, "");
+  const { url, execArgv } = workerUrl();
+  const worker = new Worker(url, { workerData: { root, files, exposedSchemas }, execArgv });
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      void worker.terminate();
+      reject(new Error(`Replaying the migrations took longer than ${timeoutMs / 1000} s, so a statement may never finish. The scan stopped.`));
+    }, timeoutMs);
+    worker.once("message", (msg: { ok: boolean; snapshot?: SchemaSnapshot; error?: string }) => {
+      clearTimeout(timer);
+      void worker.terminate();
+      if (msg.ok && msg.snapshot) resolve(msg.snapshot);
+      else reject(new Error(`Could not replay the migrations: ${msg.error}`));
+    });
+    worker.once("error", (err) => {
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
 }
