@@ -12,7 +12,7 @@ packages/core/src/rules/database/s11-short-name/
   fixtures/safe.sql must keep it quiet
 ```
 
-Code rules live in `packages/core/src/rules/code/`, with `fixtures/bad/` and `fixtures/safe/` as small project folders.
+Code rules live in `packages/core/src/rules/code/`, with `fixtures/bad/` and `fixtures/safe/` as small project folders. Two-user rules live in `packages/core/src/rules/dynamic/`; their SQL fixtures run against a stand-in Supabase backed by PGlite (`packages/core/test/fake-supabase.ts`).
 
 Then add the rule to the folder's `index.ts` and to `packages/core/src/rules/catalog.ts`. The shared tests pick up the fixtures by themselves.
 

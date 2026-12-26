@@ -1,21 +1,57 @@
 {
   "name": "rlsmapper",
   "version": "0.1.0",
-  "private": true,
-  "description": "Find every Next.js endpoint that bypasses Supabase RLS, before it ships.",
+  "description": "Find every Next.js endpoint and Supabase edge function that bypasses RLS, before it ships.",
   "license": "MIT",
   "type": "module",
   "bin": {
     "rlsmapper": "./dist/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "prepack": "node scripts/prepack.mjs && pnpm build"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-pgvector": "^0.2.0",
+    "pg": "^8.23.1",
+    "smol-toml": "^1.9.1",
+    "ts-morph": "^29.1.1"
+  },
+  "devDependencies": {
+    "tsup": "^9.0.0",
     "@rlsmapper/core": "workspace:*"
+  },
+  "keywords": [
+    "supabase",
+    "rls",
+    "row-level-security",
+    "nextjs",
+    "security",
+    "scanner",
+    "pre-commit",
+    "github-action",
+    "service-role"
+  ],
+  "homepage": "https://github.com/Ferhatmedtahar/rlsmapper#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ferhatmedtahar/rlsmapper.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/Ferhatmedtahar/rlsmapper/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
