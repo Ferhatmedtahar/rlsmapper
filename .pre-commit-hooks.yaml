@@ -1,0 +1,9 @@
+# Hook definition for the pre-commit framework (https://pre-commit.com).
+# It needs rlsmapper installed in the project: npm install --save-dev rlsmapper
+- id: rlsmapper
+  name: rlsmapper
+  description: Find Next.js endpoints and edge functions that bypass Supabase RLS.
+  entry: npx --no-install rlsmapper scan --staged
+  language: system
+  pass_filenames: false
+  always_run: true
