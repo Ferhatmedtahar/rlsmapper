@@ -1,0 +1,10 @@
+{
+  "name": "notes-safe",
+  "private": true,
+  "description": "Test fixture for rlsmapper: the same notes app written safely.",
+  "dependencies": {
+    "@supabase/ssr": "^0.6.0",
+    "@supabase/supabase-js": "^2.50.0",
+    "next": "^15.0.0"
+  }
+}

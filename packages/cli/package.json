@@ -1,0 +1,21 @@
+{
+  "name": "rlsmapper",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Find every Next.js endpoint that bypasses Supabase RLS, before it ships.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "rlsmapper": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@rlsmapper/core": "workspace:*"
+  }
+}

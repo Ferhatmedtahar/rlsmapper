@@ -1,0 +1,5 @@
+[api]
+schemas = ["public", "graphql_public"]
+
+[functions.send-digest]
+verify_jwt = false

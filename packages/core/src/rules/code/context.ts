@@ -1,0 +1,26 @@
+import type { Project } from "ts-morph";
+import type { EndpointMap } from "../../endpoints/build-map.js";
+import type { Finding, Severity } from "../../findings/finding.js";
+
+export interface CodeContext {
+  root: string;
+  project: Project;
+  map: EndpointMap;
+  publicTables: Set<string>;
+  ownerColumns: Map<string, string>;
+  /** "schema.name" of security definer functions, from the schema. */
+  definerFunctions: Set<string>;
+  hasSchema: boolean;
+}
+
+export interface CodeRuleMeta {
+  id: string;
+  title: string;
+  severity: Severity;
+  summary: string;
+}
+
+export interface CodeRule {
+  meta: CodeRuleMeta;
+  check: (ctx: CodeContext) => Finding[];
+}
