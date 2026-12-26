@@ -2,6 +2,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { PGlite } from "@electric-sql/pglite";
 import { SUPABASE_BOOTSTRAP_SQL } from "../src/schema/migrations/bootstrap.js";
+import { PGLITE_EXTENSIONS } from "../src/schema/migrations/extensions.js";
 
 /**
  * A tiny stand-in for a local Supabase: the auth admin and token endpoints and
@@ -37,7 +38,7 @@ function filters(params: URLSearchParams, values: unknown[]): string {
 }
 
 export async function startFakeSupabase(schemaSql: string): Promise<FakeSupabase> {
-  const db = new PGlite();
+  const db = new PGlite({ extensions: PGLITE_EXTENSIONS });
   await db.exec(SUPABASE_BOOTSTRAP_SQL);
   await db.exec(schemaSql);
   const keys = { publishable: "fake-publishable", secret: "fake-secret" };

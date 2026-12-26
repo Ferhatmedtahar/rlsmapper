@@ -1,5 +1,5 @@
 import { Node, SyntaxKind, type Statement } from "ts-morph";
-import { nameOfCallee, unwrap } from "../ast.js";
+import { calleeFunction, nameOfCallee, unwrap } from "../ast.js";
 import { NEXT_EXITS, SESSION_GETTERS, USER_GETTERS } from "./patterns.js";
 
 function authMethod(call: Node): string | undefined {
@@ -14,8 +14,14 @@ function authMethod(call: Node): string | undefined {
 export const isUserGetterCall = (call: Node) => USER_GETTERS.includes(authMethod(call) ?? "");
 export const isSessionGetterCall = (call: Node) => SESSION_GETTERS.includes(authMethod(call) ?? "");
 
+/** A call to a project helper that always throws, such as raise(401, "..."). */
+function isThrowingHelper(n: Node): boolean {
+  const body = calleeFunction(n)?.getBody();
+  return !!body && Node.isBlock(body) && body.getStatements().some((s) => Node.isThrowStatement(s));
+}
+
 export function isNextExitCall(n: Node): boolean {
-  return Node.isCallExpression(n) && NEXT_EXITS.includes(nameOfCallee(n) ?? "");
+  return Node.isCallExpression(n) && (NEXT_EXITS.includes(nameOfCallee(n) ?? "") || isThrowingHelper(n));
 }
 
 /** A statement that stops the request: return, throw, or redirect()/notFound(). */

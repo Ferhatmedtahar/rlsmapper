@@ -77,9 +77,9 @@ create function storage.extension(name text) returns text language sql immutable
   select reverse(split_part(reverse(name), '.', 1))
 $$;
 
--- Common extension functions, so table defaults that use them still replay.
-create function extensions.uuid_generate_v4() returns uuid language sql volatile as $$ select gen_random_uuid() $$;
-create function extensions.gen_random_uuid() returns uuid language sql volatile as $$ select pg_catalog.gen_random_uuid() $$;
+-- Supabase installs these in the extensions schema before any migration runs.
+create extension if not exists "uuid-ossp" with schema extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 create publication supabase_realtime;
 

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { SUPABASE_BOOTSTRAP_SQL } from "./bootstrap.js";
+import { extensionName, PGLITE_EXTENSIONS, SUPPORTED_EXTENSIONS } from "./extensions.js";
 import { readCatalog } from "../catalog/read-catalog.js";
 import type { SchemaSnapshot } from "../model.js";
 import { splitSql } from "./split.js";
@@ -9,7 +10,6 @@ import { splitSql } from "./split.js";
 /** Statements that would change the replay session rather than the schema. */
 const SKIP = [
   /^(begin|start\s+transaction|commit|end|rollback|savepoint|release)\b/i,
-  /^create\s+extension\b/i,
   /^(set|reset)\s+(local\s+|session\s+)?role\b/i,
   /^set\s+session\s+authorization\b/i,
   /^(set|reset)\s+(local\s+|session\s+)?search_path\b/i,
@@ -22,7 +22,7 @@ export async function replayInProcess(
   files: string[],
   exposedSchemas: string[],
 ): Promise<SchemaSnapshot> {
-  const db = new PGlite();
+  const db = new PGlite({ extensions: PGLITE_EXTENSIONS });
   try {
     await db.exec(SUPABASE_BOOTSTRAP_SQL);
     const warnings: string[] = [];
@@ -32,6 +32,8 @@ export async function replayInProcess(
       for (let i = 0; i < statements.length; i++) {
         const stmt = stripLeadingComments(statements[i]!);
         if (SKIP.some((re) => re.test(stmt))) continue;
+        const ext = extensionName(stmt);
+        if (ext && !SUPPORTED_EXTENSIONS.has(ext)) continue;
         try {
           await db.exec(stmt);
         } catch (err) {

@@ -1,7 +1,7 @@
 import { Node, SyntaxKind } from "ts-morph";
 import { declarationsOf, literalString, unwrap } from "../ast.js";
 
-export const SECRET_ENV_NAME = /SERVICE_ROLE|SECRET/i;
+export const SECRET_ENV_NAME = /SERVICE_ROLE|SERVICE_KEY|SECRET/i;
 
 export type KeyKind = "secret" | "user" | "unknown";
 
@@ -53,7 +53,7 @@ export function classifyKey(e: Node | undefined, depth = 0): KeyKind {
   }
   if (Node.isPropertyAccessExpression(u)) {
     // Validated env objects, e.g. env.SUPABASE_SERVICE_ROLE_KEY from t3-env or zod.
-    return /SERVICE_ROLE|SUPABASE_SECRET|SECRET_KEY/i.test(u.getName()) ? "secret" : "unknown";
+    return /SERVICE_ROLE|SERVICE_KEY|SUPABASE_SECRET|SECRET_KEY/i.test(u.getName()) ? "secret" : "unknown";
   }
   if (Node.isIdentifier(u)) {
     if (/SERVICE_ROLE|SUPABASE_SECRET/i.test(u.getText())) return "secret";
