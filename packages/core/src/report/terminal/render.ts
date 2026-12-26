@@ -10,15 +10,16 @@ export interface TerminalOptions {
   showInfo: boolean;
 }
 
+const clean = (s: string) => s.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, "");
 const pad = (s: string, n: number) => (s.length >= n ? s : s + " ".repeat(n - s.length));
 
 function findingLines(f: Finding, p: ReturnType<typeof palette>): string[] {
   const where = f.location ? `${f.location.file}${f.location.line ? `:${f.location.line}` : ""}` : "";
   return [
     `  ${p.severity[f.severity](pad(f.severity.toUpperCase(), 9))}${p.bold(f.rule)}  ${f.title}`,
-    `             ${f.message}`,
-    `             ${p.dim(where)}`,
-    `             ${p.green("fix:")} ${f.fix}`,
+    `             ${clean(f.message)}`,
+    `             ${p.dim(clean(where))}`,
+    `             ${p.green("fix:")} ${clean(f.fix)}`,
   ];
 }
 
@@ -38,7 +39,7 @@ export function renderTerminal(result: ScanResult, opts: TerminalOptions): strin
     out.push(p.bold("Endpoints that bypass RLS"));
     const w = Math.min(60, Math.max(...rows.map((r) => r.label.length)) + 2);
     const t = Math.min(30, Math.max(...rows.map((r) => r.targets.length)) + 2);
-    for (const r of rows) out.push(`  ${pad(r.label, w)}${pad(r.targets, t)}${r.risky ? p.red(r.guard) : p.green(r.guard)}`);
+    for (const r of rows) out.push(`  ${pad(clean(r.label), w)}${pad(clean(r.targets), t)}${r.risky ? p.red(r.guard) : p.green(r.guard)}`);
     out.push("");
   }
 

@@ -1,0 +1,24 @@
+---
+import { SITE } from "../../data/site";
+---
+
+<footer class="footer container">
+  <span>MIT licensed</span>
+  <a href={SITE.repo}>Source on GitHub</a>
+</footer>
+
+<style>
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 2rem;
+    border-top: 1px solid var(--color-line);
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+</style>
