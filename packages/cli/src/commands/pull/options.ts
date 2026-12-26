@@ -4,6 +4,7 @@ export interface PullCliOptions {
   dir: string;
   envName: string;
   caFile?: string;
+  check: boolean;
 }
 
 export function parsePullOptions(args: string[]): PullCliOptions {
@@ -15,7 +16,7 @@ export function parsePullOptions(args: string[]): PullCliOptions {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
-    options: { "db-url-env": { type: "string" }, "ca-file": { type: "string" } },
+    options: { "db-url-env": { type: "string" }, "ca-file": { type: "string" }, check: { type: "boolean", default: false } },
   });
-  return { dir: positionals[0] ?? ".", envName: values["db-url-env"] ?? "RLSMAPPER_DATABASE_URL", caFile: values["ca-file"] };
+  return { dir: positionals[0] ?? ".", envName: values["db-url-env"] ?? "RLSMAPPER_DATABASE_URL", caFile: values["ca-file"], check: values.check ?? false };
 }

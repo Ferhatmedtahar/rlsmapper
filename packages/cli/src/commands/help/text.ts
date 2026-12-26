@@ -4,6 +4,7 @@ Usage
   rlsmapper scan [dir]     Scan a project (default: current folder)
   rlsmapper pull [dir]     Read the live database schema into .rlsmapper/schema.json
   rlsmapper baseline [dir] Save today's findings so only new ones block
+  rlsmapper init [dir]     Add the GitHub workflow (--nightly for the live-schema check)
   rlsmapper --version
 
 scan options
@@ -21,6 +22,7 @@ scan options
 pull options
   --db-url-env <name> Env var that holds the connection string (default RLSMAPPER_DATABASE_URL)
   --ca-file <path>    CA certificate to verify the database server
+  --check             Compare the live schema with the committed snapshot instead of writing it
 
 Exit codes: 0 nothing blocking, 1 blocking findings, 2 the scan could not run.
 `;
