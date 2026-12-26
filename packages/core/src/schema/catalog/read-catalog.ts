@@ -53,10 +53,28 @@ export async function readCatalog(
       and not exists (select 1 from pg_depend d where d.objid = c.oid and d.deptype = 'e')
     order by 2, 3`);
 
-  const columns = await db.query<{ oid: string; name: string; type: string; can_update: boolean }>(`
+  const columns = await db.query<{
+    oid: string;
+    name: string;
+    type: string;
+    can_update: boolean;
+    not_null: boolean;
+    has_default: boolean;
+    primary_key: boolean;
+    references: string | null;
+  }>(`
     select a.attrelid::text as oid, a.attname as name,
            format_type(a.atttypid, a.atttypmod) as type,
-           ${colPriv} as can_update
+           ${colPriv} as can_update,
+           a.attnotnull as not_null,
+           (a.atthasdef or a.attidentity <> '' or a.attgenerated <> '') as has_default,
+           exists (select 1 from pg_constraint k where k.conrelid = a.attrelid and k.contype = 'p' and a.attnum = any(k.conkey)) as primary_key,
+           (select fn.nspname || '.' || fc.relname
+              from pg_constraint k
+              join pg_class fc on fc.oid = k.confrelid
+              join pg_namespace fn on fn.oid = fc.relnamespace
+             where k.conrelid = a.attrelid and k.contype = 'f' and k.conkey = array[a.attnum]
+             limit 1) as "references"
     from pg_attribute a
     join pg_class c on c.oid = a.attrelid
     join pg_namespace n on n.oid = c.relnamespace
@@ -68,7 +86,15 @@ export async function readCatalog(
   const colsByOid = new Map<string, TableInfo["columns"]>();
   for (const c of columns.rows) {
     const list = colsByOid.get(c.oid) ?? [];
-    list.push({ name: c.name, type: c.type, authenticatedCanUpdate: Boolean(c.can_update) });
+    list.push({
+      name: c.name,
+      type: c.type,
+      authenticatedCanUpdate: Boolean(c.can_update),
+      notNull: Boolean(c.not_null),
+      hasDefault: Boolean(c.has_default),
+      primaryKey: Boolean(c.primary_key),
+      ...(c.references ? { references: c.references } : {}),
+    });
     colsByOid.set(c.oid, list);
   }
 

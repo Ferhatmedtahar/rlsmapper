@@ -5,6 +5,7 @@ Usage
   rlsmapper pull [dir]     Read the live database schema into .rlsmapper/schema.json
   rlsmapper baseline [dir] Save today's findings so only new ones block
   rlsmapper init [dir]     Add the GitHub workflow (--nightly for the live-schema check)
+  rlsmapper test [dir]     Two-user test against a local Supabase (supabase start)
   rlsmapper --version
 
 scan options
