@@ -1,6 +1,6 @@
 # GitHub Action
 
-Runs `rlsmapper scan` on every pull request, writes the report to the job summary and a SARIF file, and fails the job on a certain high or critical finding.
+Runs `rlsmapper scan` on every pull request, writes the report to the job summary, a SARIF file and optionally one pull request comment, and fails the job on a certain high or critical finding. `npx rlsmapper init` writes this workflow for you.
 
 ```yaml
 name: rlsmapper
@@ -38,6 +38,9 @@ To see findings in the Security tab, add `security-events: write` to `permission
 | `fail-on` | `high` | Lowest severity that fails the job |
 | `schema` | `auto` | `auto`, `migrations`, `snapshot` or `none` |
 | `sarif-file` | `rlsmapper.sarif` | Where the SARIF report goes |
+| `comment` | `false` | Post the report as one pull request comment, updated on each push (needs `pull-requests: write`) |
+| `check-live-schema` | `false` | Compare the live schema with `.rlsmapper/schema.json` first (needs `RLSMAPPER_DATABASE_URL`) |
+| `two-user-test` | `false` | Start a local Supabase in the runner and run `rlsmapper test` |
 
 For a project with no migration files, commit `.rlsmapper/schema.json` from `rlsmapper pull` and the action checks code against it.
 

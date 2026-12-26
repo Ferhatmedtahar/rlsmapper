@@ -17,6 +17,7 @@ export function sortFindings(findings: Finding[]): Finding[] {
 export function isBlocking(f: Finding, failOn: Severity = "high"): boolean {
   return (
     !f.suppressed &&
+    !f.baselined &&
     f.confidence === "high" &&
     SEVERITY_ORDER[f.severity] >= SEVERITY_ORDER[failOn]
   );

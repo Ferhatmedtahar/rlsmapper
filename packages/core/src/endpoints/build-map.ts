@@ -8,6 +8,7 @@ import { guardBefore, strongestGuard } from "./guards/guard-before.js";
 import { HelperRoles } from "./guards/helper-role.js";
 import type { DataCall, Endpoint, EntryPoint } from "./model.js";
 import { findNextEntryPoints } from "./nextjs/entrypoints.js";
+import { guessOwnerColumn } from "./owner-guess.js";
 import { ownerValue } from "./ownership.js";
 import type { TraceScope } from "./values/source.js";
 
@@ -47,13 +48,17 @@ function callsFor(entry: EntryPoint, opts: MapOptions, resolver: ClientResolver,
     findDataCalls(fn, resolver).map((found) => {
         const inner = guardBefore(fn, found.node, roles);
         const guard = site ? strongestGuard(inner, guardBefore(entry.fn, site, roles)) : inner;
-        const owner = found.call.target ? opts.ownerColumns.get(`${found.call.schema}.${found.call.target}`) : undefined;
+        const known = found.call.target ? opts.ownerColumns.get(`${found.call.schema}.${found.call.target}`) : undefined;
+        const guessed = known ? undefined : guessOwnerColumn(found.chain);
+        const owner = known ?? guessed;
         const value = owner && found.call.kind === "table" ? ownerValue(found.chain, owner, scope, roles) : undefined;
       return {
         ...found.call,
         file: relative(opts.root, found.node.getSourceFile()),
         guard,
         ...(value ? { ownerValue: value } : {}),
+        ...(owner && value ? { ownerColumn: owner } : {}),
+        ...(guessed && value ? { ownerGuessed: true } : {}),
       };
     }),
   );

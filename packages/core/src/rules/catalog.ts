@@ -17,13 +17,16 @@ import { meta as c05 } from "./code/c05-get-session-check/meta.js";
 import { meta as c06 } from "./code/c06-secret-key-exposed/meta.js";
 import { meta as c07 } from "./code/c07-definer-rpc-no-check/meta.js";
 import { meta as c08 } from "./code/c08-edge-function-no-jwt/meta.js";
+import { meta as d01 } from "./dynamic/d01-cross-user-read/meta.js";
+import { meta as d02 } from "./dynamic/d02-cross-user-write/meta.js";
+import { meta as d03 } from "./dynamic/d03-anonymous-read/meta.js";
 
 export interface RuleSummary {
   id: string;
   title: string;
   severity: Severity;
   summary: string;
-  kind: "database" | "code";
+  kind: "database" | "code" | "dynamic";
   folder: string;
 }
 
@@ -47,4 +50,7 @@ export const RULE_CATALOG: RuleSummary[] = [
   { ...c06, kind: "code", folder: "c06-secret-key-exposed" },
   { ...c07, kind: "code", folder: "c07-definer-rpc-no-check" },
   { ...c08, kind: "code", folder: "c08-edge-function-no-jwt" },
+  { ...d01, kind: "dynamic", folder: "d01-cross-user-read" },
+  { ...d02, kind: "dynamic", folder: "d02-cross-user-write" },
+  { ...d03, kind: "dynamic", folder: "d03-anonymous-read" },
 ];

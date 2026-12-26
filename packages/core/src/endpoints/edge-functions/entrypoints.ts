@@ -2,7 +2,7 @@ import { Node, type SourceFile } from "ts-morph";
 import { callsIn, declarationsOf, functionOfDeclaration, isFunctionLike, unwrap, type FunctionLike } from "../ast.js";
 import type { EntryPoint } from "../model.js";
 
-export const EDGE_FUNCTION_FILE = /^supabase\/functions\/([^/_][^/]*)\/index\.(ts|js)$/;
+export const EDGE_FUNCTION_FILE = /(?:^|\/)supabase\/functions\/([^/_][^/]*)\/index\.(ts|js)$/;
 
 function handlerOf(arg: Node | undefined): FunctionLike | undefined {
   if (!arg) return undefined;

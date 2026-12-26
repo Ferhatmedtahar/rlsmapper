@@ -5,6 +5,7 @@ import { SITE } from "../../data/site";
 const groups = [
   { kind: "code", title: "In your app code" },
   { kind: "database", title: "In your database" },
+  { kind: "dynamic", title: "With two real users, against a local Supabase" },
 ] as const;
 const href = (kind: string, folder: string) => `${SITE.repo}/tree/main/packages/core/src/rules/${kind}/${folder}`;
 ---
