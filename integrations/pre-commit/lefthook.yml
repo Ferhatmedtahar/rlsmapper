@@ -1,0 +1,4 @@
+pre-commit:
+  commands:
+    rlsmapper:
+      run: npx --no-install rlsmapper scan --staged

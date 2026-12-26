@@ -1,6 +1,6 @@
 {
   "name": "rlsmapper",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Find every Next.js endpoint that bypasses Supabase RLS, before it ships.",
   "license": "MIT",
