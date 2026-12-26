@@ -1,0 +1,15 @@
+export type { Finding, Severity, Confidence } from "./findings/finding.js";
+export { isBlocking, sortFindings } from "./findings/gate.js";
+export { scan, type ScanOptions, type ScanResult } from "./scan/scan.js";
+export type { SchemaMode } from "./scan/load-schema.js";
+export { exposedSchemasFor } from "./scan/load-schema.js";
+export { loadConfig } from "./project/config.js";
+export { loadSchemaFromLive } from "./schema/live/read-live.js";
+export { LiveDbError } from "./schema/live/connection.js";
+export { writeSnapshot, SNAPSHOT_PATH } from "./schema/snapshot/store.js";
+export { renderTerminal } from "./report/terminal/render.js";
+export { renderJson } from "./report/json/render.js";
+export { renderMarkdown } from "./report/markdown/render.js";
+export { renderSarif } from "./report/sarif/render.js";
+export { DATABASE_RULES } from "./rules/database/index.js";
+export { CODE_RULES } from "./rules/code/index.js";
