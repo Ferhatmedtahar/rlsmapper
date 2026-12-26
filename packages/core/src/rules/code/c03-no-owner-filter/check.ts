@@ -6,7 +6,7 @@ import { meta } from "./meta.js";
 
 function ownerUnknown(ctx: CodeContext, call: DataCall): boolean {
   const table = `${call.schema}.${call.target}`;
-  return call.target !== null && !ctx.ownerColumns.has(table) && !ctx.publicTables.has(table);
+  return call.target !== null && !call.ownerGuessed && !ctx.ownerColumns.has(table) && !ctx.publicTables.has(table);
 }
 
 export function check(ctx: CodeContext): Finding[] {

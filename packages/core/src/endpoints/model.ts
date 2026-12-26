@@ -28,6 +28,9 @@ export interface DataCall {
   guard: GuardKind;
   /** Value written to or filtered on the owner column, when one is known. */
   ownerValue?: ValueSource | "missing";
+  ownerColumn?: string;
+  /** True when the owner column was guessed from its name, not read from the schema. */
+  ownerGuessed?: boolean;
 }
 
 export interface Endpoint {

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { parse as parseToml } from "smol-toml";
+import { findSupabaseDir } from "./supabase-dir.js";
 
 export const DEFAULT_EXPOSED_SCHEMAS = ["public", "graphql_public"];
 
@@ -11,7 +12,8 @@ export interface SupabaseProjectConfig {
 }
 
 export function readSupabaseConfig(root: string): SupabaseProjectConfig {
-  const file = path.join(root, "supabase", "config.toml");
+  const dir = findSupabaseDir(root);
+  const file = path.join(root, dir ?? "supabase", "config.toml");
   const result: SupabaseProjectConfig = { exposedSchemas: null, functions: {} };
   if (!existsSync(file)) return result;
   let parsed: Record<string, unknown>;

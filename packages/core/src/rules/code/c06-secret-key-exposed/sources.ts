@@ -10,6 +10,8 @@ export interface Exposure {
   file: string;
   line: number;
   message: string;
+  /** Stable name for the baseline: the variable name or the kind of exposure. */
+  key: string;
 }
 
 const PUBLIC_SECRET = (name: string) => name.startsWith("NEXT_PUBLIC_") && SECRET_ENV_NAME.test(name);
@@ -17,13 +19,13 @@ const PUBLIC_SECRET = (name: string) => name.startsWith("NEXT_PUBLIC_") && SECRE
 export function publicSecretEnvReads(sf: SourceFile, file: string): Exposure[] {
   return [...sf.getDescendantsOfKind(SyntaxKind.PropertyAccessExpression), ...sf.getDescendantsOfKind(SyntaxKind.ElementAccessExpression)]
     .filter((n) => PUBLIC_SECRET(envVarName(n) ?? ""))
-    .map((n) => ({ file, line: n.getStartLineNumber(), message: `${envVarName(n)} is a NEXT_PUBLIC_ variable, so Next.js puts it in the browser bundle.` }));
+    .map((n) => ({ file, line: n.getStartLineNumber(), key: envVarName(n) ?? "env", message: `${envVarName(n)} is a NEXT_PUBLIC_ variable, so Next.js puts it in the browser bundle.` }));
 }
 
 export function hardCodedSecrets(sf: SourceFile, file: string): Exposure[] {
   return [...sf.getDescendantsOfKind(SyntaxKind.StringLiteral), ...sf.getDescendantsOfKind(SyntaxKind.NoSubstitutionTemplateLiteral)]
     .filter((n) => isSecretKeyLiteral(n.getLiteralValue()))
-    .map((n) => ({ file, line: n.getStartLineNumber(), message: "A Supabase secret key is written in the source code (value hidden)." }));
+    .map((n) => ({ file, line: n.getStartLineNumber(), key: "hard-coded-key", message: "A Supabase secret key is written in the source code (value hidden)." }));
 }
 
 export function clientComponentUse(sf: SourceFile, file: string, resolver: ClientResolver): Exposure[] {
@@ -32,7 +34,7 @@ export function clientComponentUse(sf: SourceFile, file: string, resolver: Clien
     .getDescendantsOfKind(SyntaxKind.CallExpression)
     .filter((c) => resolver.kindOf(c) === "privileged" || PUBLIC_SECRET(envVarName(c) ?? ""))
     .filter((c) => !Node.isCallExpression(c.getParent()))
-    .map((c) => ({ file, line: c.getStartLineNumber(), message: "A client component creates or uses a client with the secret key." }));
+    .map((c) => ({ file, line: c.getStartLineNumber(), key: "client-component", message: "A client component creates or uses a client with the secret key." }));
 }
 
 export function envFileExposures(root: string): Exposure[] {
@@ -42,6 +44,6 @@ export function envFileExposures(root: string): Exposure[] {
       .split(/\r?\n/)
       .map((line, i) => ({ key: /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(line)?.[1], line: i + 1 }))
       .filter((l) => l.key && PUBLIC_SECRET(l.key))
-      .map((l) => ({ file, line: l.line, message: `${l.key} is a NEXT_PUBLIC_ variable, so Next.js puts it in the browser bundle.` })),
+      .map((l) => ({ file, line: l.line, key: l.key!, message: `${l.key} is a NEXT_PUBLIC_ variable, so Next.js puts it in the browser bundle.` })),
   );
 }

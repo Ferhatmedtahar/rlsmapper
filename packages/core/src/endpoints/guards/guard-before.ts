@@ -3,7 +3,7 @@ import { callsIn, enclosingFunction, nameOfCallee, type FunctionLike } from "../
 import type { GuardKind } from "../model.js";
 import { boundNames, isSessionGetterCall, stops } from "./auth-calls.js";
 import { refersTo, type HelperRoles } from "./helper-role.js";
-import { SECRET_COMPARE, WEBHOOK_VERIFIERS } from "./patterns.js";
+import { HEADER_READ, SECRET_COMPARE, WEBHOOK_VERIFIERS } from "./patterns.js";
 
 function checkedBefore(scope: FunctionLike, getter: Node, target: Node): boolean {
   const names = boundNames(getter);
@@ -18,10 +18,23 @@ function checkedBefore(scope: FunctionLike, getter: Node, target: Node): boolean
     });
 }
 
+/** The text a condition compares, with each local variable replaced by what it was set to. */
+function expandedText(condition: Node): string {
+  const parts = [condition.getText()];
+  for (const id of condition.getDescendantsOfKind(SyntaxKind.Identifier)) {
+    for (const d of id.getSymbol()?.getDeclarations() ?? []) {
+      if (Node.isVariableDeclaration(d)) parts.push(d.getInitializer()?.getText() ?? "");
+    }
+  }
+  return parts.join(" ");
+}
+
 function secretHeaderCheck(scope: FunctionLike, target: Node): boolean {
-  return scope
-    .getDescendantsOfKind(SyntaxKind.IfStatement)
-    .some((i) => i.getEnd() <= target.getStart() && SECRET_COMPARE.test(i.getExpression().getText()) && stops(i.getThenStatement(), true));
+  return scope.getDescendantsOfKind(SyntaxKind.IfStatement).some((i) => {
+    if (i.getEnd() > target.getStart() || !stops(i.getThenStatement(), true)) return false;
+    const text = expandedText(i.getExpression());
+    return SECRET_COMPARE.test(text) && HEADER_READ.test(text);
+  });
 }
 
 /** The strongest check that runs in `scope` before `target`. */

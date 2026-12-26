@@ -36,6 +36,8 @@ export interface Finding {
   /** Stable id used for baselines: rule + file + symbol + object, never the line. */
   fingerprint: string;
   suppressed?: { reason: string };
+  /** Present in .rlsmapper/baseline.json, so it is known and doesn't block. */
+  baselined?: boolean;
 }
 
 export type FindingInput = Omit<Finding, "fingerprint">;

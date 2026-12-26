@@ -1,5 +1,6 @@
 import path from "node:path";
 import { exposedSchemasFor, loadConfig, loadSchemaFromLive, SNAPSHOT_PATH, writeSnapshot } from "@rlsmapper/core";
+import { reportDrift } from "./check.js";
 import { parsePullOptions } from "./options.js";
 
 export async function runPull(args: string[]): Promise<number> {
@@ -12,6 +13,7 @@ export async function runPull(args: string[]): Promise<number> {
   const root = path.resolve(opts.dir);
   const { config } = loadConfig(root);
   const { snapshot, tlsVerified } = await loadSchemaFromLive(url, { caFile: opts.caFile, exposedSchemas: exposedSchemasFor(root, config) });
+  if (opts.check) return reportDrift(root, snapshot);
   writeSnapshot(root, snapshot);
   process.stdout.write(
     `Wrote ${SNAPSHOT_PATH}: ${snapshot.tables.length} tables, ${snapshot.policies.length} policies, ${snapshot.functions.length} functions.\n`,
