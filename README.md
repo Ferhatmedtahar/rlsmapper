@@ -27,7 +27,7 @@ Exit code 1 means at least one high or critical finding the tool is sure about.
 
 | | |
 | --- | --- |
-| CLI | `rlsmapper scan`, `rlsmapper pull` ([packages/cli](packages/cli)) |
+| CLI | `scan`, `pull`, `baseline`, `init`, `test` ([packages/cli](packages/cli)) |
 | Pre-commit hook | `rlsmapper scan --staged` with lefthook, husky or pre-commit ([integrations/pre-commit](integrations/pre-commit)) |
 | GitHub Action | Job summary, SARIF and a failing check on pull requests ([integrations/github-action](integrations/github-action)) |
 | Agent skill | One `SKILL.md` for AI editors ([integrations/skill](integrations/skill/rlsmapper)) |
@@ -64,7 +64,35 @@ Database (replayed from `supabase/migrations` in an in-memory Postgres, or read 
 | S09 | Storage policy with no owner or folder condition |
 | S10 | Users can update their own `role`, `plan` or `credits` column (low confidence) |
 
+Two real users, against a local Supabase (`rlsmapper test`):
+
+| Rule | Finds |
+| --- | --- |
+| D01 | Signed in as user B, the Data API returns user A's rows |
+| D02 | Signed in as user B, an update or delete reaches user A's rows |
+| D03 | With no user at all, the Data API returns rows |
+
 Each rule lives in its own folder under `packages/core/src/rules`, with its text, its logic and a bad and a safe fixture.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `rlsmapper scan` | Scans code and schema. `--staged` for hooks, `--format json\|markdown\|sarif`, `--fail-on` |
+| `rlsmapper baseline` | Saves today's findings to `.rlsmapper/baseline.json`, so only new ones block |
+| `rlsmapper pull` | Reads the live schema into `.rlsmapper/schema.json`. `--check` compares instead of writing |
+| `rlsmapper init` | Adds the GitHub workflow; `--nightly` adds the live-schema check |
+| `rlsmapper test` | Two-user test against `supabase start`. Refuses any non-local URL |
+
+## Two-user test
+
+```sh
+supabase start
+eval "$(supabase status -o env)"
+npx rlsmapper test
+```
+
+It creates two throwaway users, inserts one row owned by user A in each table it can seed, then tries to read, change and delete that row as user B and to read the table with no user. It cleans up the rows and users afterwards. Tables it can't seed are listed as not tested.
 
 ## No migration files?
 
@@ -106,6 +134,7 @@ A suppression without a reason is reported as I01 and not applied.
 - Next.js and TypeScript or JavaScript only. Direct Postgres clients (Drizzle, Prisma, postgres.js) aren't read yet.
 - Static analysis follows helpers one call deep. Anything it can't resolve is reported at low confidence, never as a pass.
 - Database rules read what migrations create. Changes made only in the dashboard need `rlsmapper pull`.
+- On 20 public Next.js and Supabase apps, 10 of the 12 findings that block a build were real holes. See [docs/precision.md](docs/precision.md).
 
 ## Development
 
@@ -124,7 +153,7 @@ packages/cli        the rlsmapper command, one folder per command
 integrations/       pre-commit, github-action, skill
 fixtures/           notes-leaky and notes-safe sample apps
 site/               the website (Astro)
-docs/               security review and roadmap
+docs/               security review, precision run, roadmap, publishing
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to add a rule and [SECURITY.md](SECURITY.md) to report a problem in the scanner.
