@@ -18,13 +18,13 @@ function result(count: number): ScanResult {
       object: "public.notes",
     }),
   );
-  return { root: "/x/app", findings, endpoints: [], schema: { label: "none", files: 0, warnings: [], replayErrors: [], tables: 0, policies: 0 }, warnings: [] };
+  return { root: "/x/app", findings, endpoints: [], schema: { label: "none", files: 0, warnings: [], replayErrors: [], tables: 0, policies: 0 }, warnings: [], durationMs: 0 };
 }
 
 describe("terminal report", () => {
   it("stays short on a big project", () => {
     const out = renderTerminal(result(300), { color: false, failOn: "high" });
-    expect(out.split("\n").length).toBeLessThan(20);
+    expect(out.split("\n").length).toBeLessThan(30);
     expect(out).toContain("300 endpoints use the secret key without checking who is calling");
     expect(out).toContain("… 295 more (rlsmapper scan --only no-user-check)");
     expect(out).not.toContain("C02");
@@ -40,5 +40,14 @@ describe("endpointName", () => {
     expect(endpointName("GET src/app/(admin)/api/stats/route.ts")).toBe("GET /api/stats");
     expect(endpointName("API pages/api/hello.ts")).toBe("/api/hello");
     expect(endpointName("server action saveNote (app/actions.ts)")).toBe("saveNote() action");
+  });
+});
+
+describe("score block", () => {
+  it("shows the total and each area", () => {
+    const out = renderTerminal(result(3), { color: false, failOn: "high" });
+    expect(out).toMatch(/\d+ \/ 100 {2}(Great|Good|Needs work|Critical)/);
+    expect(out).toContain("Endpoints");
+    expect(out).toContain("Secret key");
   });
 });
