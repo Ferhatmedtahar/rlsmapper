@@ -20,13 +20,17 @@ import { meta as c08 } from "./code/c08-edge-function-no-jwt/meta.js";
 import { meta as d01 } from "./dynamic/d01-cross-user-read/meta.js";
 import { meta as d02 } from "./dynamic/d02-cross-user-write/meta.js";
 import { meta as d03 } from "./dynamic/d03-anonymous-read/meta.js";
+import { meta as i01 } from "../suppressions/meta.js";
 
 export interface RuleSummary {
   id: string;
   title: string;
   severity: Severity;
   summary: string;
-  kind: "database" | "code" | "dynamic";
+  name: string;
+  headline: [string, string];
+  fix: string;
+  kind: "database" | "code" | "dynamic" | "meta";
   folder: string;
 }
 
@@ -53,4 +57,12 @@ export const RULE_CATALOG: RuleSummary[] = [
   { ...d01, kind: "dynamic", folder: "d01-cross-user-read" },
   { ...d02, kind: "dynamic", folder: "d02-cross-user-write" },
   { ...d03, kind: "dynamic", folder: "d03-anonymous-read" },
+  { ...i01, headline: [i01.headline[0]!, i01.headline[1]!], kind: "meta", folder: "" },
 ];
+
+const byIdOrName = new Map(RULE_CATALOG.flatMap((r) => [[r.id, r] as const, [r.name, r] as const]));
+
+/** Looks a rule up by its id (C02) or its plain name (no-user-check). */
+export function ruleInfo(idOrName: string): RuleSummary | undefined {
+  return byIdOrName.get(idOrName);
+}

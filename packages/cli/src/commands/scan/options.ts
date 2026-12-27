@@ -9,7 +9,9 @@ export interface ScanCliOptions {
   failOn: Severity;
   schema: SchemaMode;
   staged: boolean;
-  showInfo: boolean;
+  all: boolean;
+  only?: string;
+  map: boolean;
   color: boolean;
   useBaseline: boolean;
   files: { json?: string; markdown?: string; sarif?: string };
@@ -34,7 +36,10 @@ export function parseScanOptions(args: string[]): ScanCliOptions {
       "fail-on": { type: "string" },
       schema: { type: "string" },
       staged: { type: "boolean", default: false },
+      all: { type: "boolean", default: false },
       "show-info": { type: "boolean", default: false },
+      only: { type: "string" },
+      map: { type: "boolean", default: false },
       "no-color": { type: "boolean", default: false },
       "no-baseline": { type: "boolean", default: false },
       json: { type: "string" },
@@ -49,7 +54,9 @@ export function parseScanOptions(args: string[]): ScanCliOptions {
     failOn: oneOf(values["fail-on"], FAIL_ON, "high", "--fail-on"),
     schema: oneOf(values.schema, SCHEMA, "auto", "--schema"),
     staged: values.staged ?? false,
-    showInfo: values["show-info"] ?? false,
+    all: (values.all ?? false) || (values["show-info"] ?? false),
+    ...(values.only ? { only: values.only } : {}),
+    map: values.map ?? false,
     useBaseline: !values["no-baseline"],
     color: !values["no-color"] && !process.env.NO_COLOR && process.stdout.isTTY === true,
     files: { json: values.json, markdown: values.markdown, sarif: values.sarif },

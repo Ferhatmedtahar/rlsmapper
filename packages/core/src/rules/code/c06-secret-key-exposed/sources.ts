@@ -38,7 +38,7 @@ export function clientComponentUse(sf: SourceFile, file: string, resolver: Clien
 }
 
 export function envFileExposures(root: string): Exposure[] {
-  const files = walkFiles(root, (rel) => /(^|\/)\.env(\.[\w.-]+)?$/.test(rel));
+  const files = walkFiles(root, (rel) => /(^|\/)\.env(\.[\w.-]+)?$/.test(rel), { respectGitignore: false });
   return files.flatMap((file) =>
     readFileSync(path.join(root, file), "utf8")
       .split(/\r?\n/)
