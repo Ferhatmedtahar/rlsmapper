@@ -1,5 +1,6 @@
 import type { Severity } from "../../findings/finding.js";
 import type { ScanResult } from "../../scan/scan.js";
+import { scoreFindings } from "../shared/score.js";
 import { groupFindings } from "../terminal/groups.js";
 
 const ROWS_SHOWN = 10;
@@ -9,7 +10,15 @@ export function renderMarkdown(result: ScanResult, failOn: Severity): string {
   const groups = groupFindings(result.findings, failOn).filter((g) => g.bucket !== "hidden");
   const fix = groups.filter((g) => g.bucket === "fix").reduce((n, g) => n + g.rows.length, 0);
   const look = groups.filter((g) => g.bucket === "look").reduce((n, g) => n + g.rows.length, 0);
-  const out = ["## rlsmapper", "", fix ? `**${fix} to fix** · ${look} worth a look` : `Nothing to fix · ${look} worth a look`, ""];
+  const score = scoreFindings(result.findings, failOn);
+  const out = [
+    "## rlsmapper",
+    "",
+    `**${score.total} / 100 ${score.label}** · database ${score.areas.database} · endpoints ${score.areas.endpoints} · secret key ${score.areas.secrets}`,
+    "",
+    fix ? `**${fix} to fix** · ${look} worth a look` : `Nothing to fix · ${look} worth a look`,
+    "",
+  ];
   for (const g of groups) {
     const n = g.rows.length;
     out.push(`### ${g.bucket === "fix" ? "✖" : "!"} ${n} ${cell(g.rule.headline[n === 1 ? 0 : 1])}`, "");

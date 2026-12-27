@@ -131,6 +131,8 @@ The short ids (C03) still work. A suppression without a reason is reported and n
 
 ## Reading the output
 
+While it runs, the scan shows each step with a spinner. At the end it gives a score out of 100, with one rating each for the database, your endpoints and the secret key. Each problem costs points by how serious it is, and any critical problem keeps the score under 50. The score is also in `--format json` and the PR comment.
+
 Findings are grouped by problem, five rows per group, with one fix line each. `✖` groups block the build, `!` groups are worth a look, and low-confidence findings are hidden but counted.
 
 - `--only no-user-check` lists one group in full.

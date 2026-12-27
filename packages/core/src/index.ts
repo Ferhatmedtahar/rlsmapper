@@ -1,6 +1,7 @@
 export type { Finding, Severity, Confidence } from "./findings/finding.js";
 export { isBlocking, sortFindings } from "./findings/gate.js";
-export { scan, type ScanOptions, type ScanResult } from "./scan/scan.js";
+export { scan, type ScanOptions, type ScanProgress, type ScanResult } from "./scan/scan.js";
+export { scoreFindings, type Score } from "./report/shared/score.js";
 export type { SchemaMode } from "./scan/load-schema.js";
 export { exposedSchemasFor } from "./scan/load-schema.js";
 export { loadConfig } from "./project/config.js";

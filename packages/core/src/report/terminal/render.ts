@@ -2,7 +2,9 @@ import path from "node:path";
 import type { Severity } from "../../findings/finding.js";
 import type { ScanResult } from "../../scan/scan.js";
 import { palette } from "./colors.js";
+import { scoreFindings } from "../shared/score.js";
 import { groupFindings, type Group } from "./groups.js";
+import { scoreLines } from "./score.js";
 
 export interface TerminalOptions {
   color: boolean;
@@ -48,7 +50,7 @@ export function renderTerminal(result: ScanResult, opts: TerminalOptions): strin
   const schema = s.label === "none" ? "no schema found" : `${s.tables} tables from ${s.label}`;
   const out = [
     `${p.bold("rlsmapper")} ${p.dim(path.basename(result.root))}`,
-    `Checked ${result.endpoints.length} endpoints (${secret} use the secret key) and ${schema}.`,
+    p.dim(`Checked ${result.endpoints.length} endpoints (${secret} use the secret key) and ${schema}.`),
     "",
   ];
   if (opts.map) out.push(...mapLines(result, p));
@@ -63,8 +65,10 @@ export function renderTerminal(result: ScanResult, opts: TerminalOptions): strin
   const fix = groups.filter((g) => g.bucket === "fix").reduce((sum, g) => sum + g.rows.length, 0);
   const look = groups.filter((g) => g.bucket === "look").reduce((sum, g) => sum + g.rows.length, 0);
   const hidden = groups.filter((g) => g.bucket === "hidden").reduce((sum, g) => sum + g.rows.length, 0);
+  if (!opts.only) out.push(...scoreLines(scoreFindings(result.findings, opts.failOn), p));
   const parts = [fix ? p.red(`${fix} to fix`) : p.green("Nothing to fix"), look ? p.yellow(`${look} worth a look`) : ""];
   if (hidden && !opts.all) parts.push(p.dim(`${hidden} hidden (--all shows them)`));
+  if (result.durationMs) parts.push(p.dim(`in ${(result.durationMs / 1000).toFixed(1)}s`));
   out.push(parts.filter(Boolean).join(" · "));
   if (fix) out.push(p.dim("Start with the first group. If a finding is intended, add // rlsmapper-ignore <name>: <reason> above it."));
   return out.join("\n");

@@ -23,6 +23,16 @@ export interface ScanOptions {
   useBaseline?: boolean;
   /** Reuse a replayed schema when the migrations haven't changed (pre-commit hook). */
   cacheSchema?: boolean;
+  /** Called as each step starts, moves and ends, for a spinner. */
+  onProgress?: (event: ScanProgress) => void;
+}
+
+export interface ScanProgress {
+  step: "schema" | "code" | "endpoints" | "checks";
+  status: "start" | "progress" | "done";
+  done?: number;
+  total?: number;
+  detail?: string;
 }
 
 export interface ScanResult {
@@ -31,27 +41,38 @@ export interface ScanResult {
   endpoints: Endpoint[];
   schema: Omit<LoadedSchema, "snapshot"> & { tables: number; policies: number };
   warnings: string[];
+  durationMs: number;
 }
 
 export async function scan(root: string, options: ScanOptions = {}): Promise<ScanResult> {
+  const started = Date.now();
+  const report = options.onProgress ?? (() => {});
   const { config, warnings } = loadConfig(root);
+  report({ step: "schema", status: "start" });
   const schema = await loadSchema(root, config, options.schema ?? "auto", options.cacheSchema ?? false);
+  report({ step: "schema", status: "done", detail: schema.snapshot ? `${schema.snapshot.tables.length} tables` : "none found" });
   const publicTables = new Set(config.publicTables);
   const configOwners = new Map(Object.entries(config.ownerColumns));
   const ownerColumns = schema.snapshot ? inferOwnerColumns(schema.snapshot, config.ownerColumns) : configOwners;
 
-  const dbFindings = schema.snapshot && options.includeDatabase !== false
-    ? runDatabaseRules({ snapshot: schema.snapshot, sourceLabel: schema.label, publicTables })
-    : [];
-
-  const { project } = loadProject(root, config.ignorePaths);
+  report({ step: "code", status: "start" });
+  const { project, files } = loadProject(root, config.ignorePaths, (done, total) => report({ step: "code", status: "progress", done, total }));
+  report({ step: "code", status: "done", detail: `${files.length} files` });
   const edgeConfig = readSupabaseConfig(root).functions;
+  report({ step: "endpoints", status: "start" });
   const map = buildEndpointMap(project, {
     root,
     guardNames: config.guards,
     ownerColumns,
     verifyJwt: (name) => edgeConfig[name]?.verifyJwt ?? true,
+    onFile: (done, total) => report({ step: "endpoints", status: "progress", done, total }),
   });
+  report({ step: "endpoints", status: "done", detail: `${map.endpoints.length} endpoints` });
+
+  report({ step: "checks", status: "start" });
+  const dbFindings = schema.snapshot && options.includeDatabase !== false
+    ? runDatabaseRules({ snapshot: schema.snapshot, sourceLabel: schema.label, publicTables })
+    : [];
   const definerFunctions = new Set(
     (schema.snapshot?.functions ?? []).filter((f) => f.securityDefiner).map((f) => `${f.schema}.${f.name}`),
   );
@@ -62,13 +83,16 @@ export async function scan(root: string, options: ScanOptions = {}): Promise<Sca
   }
 
   const { snapshot, ...schemaInfo } = schema;
+  const findings = sortFindings(
+    applyBaseline(applySuppressions(root, [...dbFindings, ...codeFindings]), options.useBaseline === false ? null : readBaseline(root)),
+  );
+  report({ step: "checks", status: "done", detail: `${findings.length} findings` });
   return {
     root,
-    findings: sortFindings(
-      applyBaseline(applySuppressions(root, [...dbFindings, ...codeFindings]), options.useBaseline === false ? null : readBaseline(root)),
-    ),
+    findings,
     endpoints: map.endpoints,
     schema: { ...schemaInfo, tables: snapshot?.tables.length ?? 0, policies: snapshot?.policies.length ?? 0 },
     warnings,
+    durationMs: Date.now() - started,
   };
 }

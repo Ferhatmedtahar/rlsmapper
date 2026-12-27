@@ -18,6 +18,7 @@ export interface MapOptions {
   guardNames: string[];
   ownerColumns: Map<string, string>;
   verifyJwt: (functionName: string) => boolean;
+  onFile?: (done: number, total: number) => void;
 }
 
 export interface EndpointMap {
@@ -71,7 +72,9 @@ export function buildEndpointMap(project: Project, opts: MapOptions): EndpointMa
   const resolver = new ClientResolver();
   const roles = new HelperRoles(opts.guardNames);
   const endpoints: Endpoint[] = [];
-  for (const sf of project.getSourceFiles()) {
+  const sources = project.getSourceFiles();
+  for (const [i, sf] of sources.entries()) {
+    opts.onFile?.(i + 1, sources.length);
     const file = relative(opts.root, sf);
     const entries = [...findNextEntryPoints(sf, file), ...findEdgeEntryPoints(sf, file, opts.verifyJwt)];
     for (const entry of entries) {

@@ -23,13 +23,20 @@ function compilerOptionsFor(root: string): ts.CompilerOptions {
   return { ...base, baseUrl: parsed.options.baseUrl, paths: parsed.options.paths, pathsBasePath: root };
 }
 
-export function loadProject(root: string, ignorePaths: string[] = []): { project: Project; files: string[] } {
+export function loadProject(
+  root: string,
+  ignorePaths: string[] = [],
+  onFile?: (done: number, total: number) => void,
+): { project: Project; files: string[] } {
   const files = walkFiles(root, (rel) => CODE_FILE.test(rel) && !rel.endsWith(".d.ts") && !ignorePaths.some((p) => rel.startsWith(p)));
   const project = new Project({
     compilerOptions: compilerOptionsFor(root),
     skipAddingFilesFromTsConfig: true,
     skipFileDependencyResolution: true,
   });
-  for (const rel of files) project.addSourceFileAtPath(path.join(root, rel));
+  files.forEach((rel, i) => {
+    project.addSourceFileAtPath(path.join(root, rel));
+    onFile?.(i + 1, files.length);
+  });
   return { project, files };
 }
