@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { makeFinding, type Finding } from "../findings/finding.js";
+import { ruleInfo } from "../rules/catalog.js";
 import { IGNORE_COMMENT, meta } from "./meta.js";
 
 interface Ignore {
@@ -12,7 +13,7 @@ interface Ignore {
 function ignoreAt(lines: string[], line: number): Ignore | undefined {
   for (const n of [line, line - 1]) {
     const m = IGNORE_COMMENT.exec(lines[n - 1] ?? "");
-    if (m?.[1]) return { rules: m[1].split(/\s*,\s*/), reason: (m[2] ?? "").trim(), line: n };
+    if (m?.[1]) return { rules: m[1].split(/\s*,\s*/).map((r) => ruleInfo(r)?.id ?? r), reason: (m[2] ?? "").trim(), line: n };
   }
   return undefined;
 }

@@ -13,7 +13,9 @@ scan options
   --fail-on <level>   critical, high (default) or medium
   --schema <mode>     auto (default), migrations, snapshot or none
   --staged            Only report on files staged in git (for pre-commit hooks)
-  --show-info         Also list info findings
+  --all               Show every finding, including low-confidence ones
+  --only <rule>       Only one rule, by name (no-user-check) or id (C02)
+  --map               Also list every endpoint that uses the secret key
   --json <file>       Also write a JSON report to a file
   --markdown <file>   Also write a Markdown report to a file
   --sarif <file>      Also write a SARIF report to a file

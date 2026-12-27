@@ -16,6 +16,12 @@ export interface CodeContext {
 export interface CodeRuleMeta {
   id: string;
   title: string;
+  /** Plain name used in reports and ignore comments, e.g. no-user-check. */
+  name: string;
+  /** Report heading for one and for many findings. */
+  headline: [string, string];
+  /** One-line fix shown under the heading. */
+  fix: string;
   severity: Severity;
   summary: string;
 }

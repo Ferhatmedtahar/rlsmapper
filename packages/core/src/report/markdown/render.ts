@@ -1,26 +1,24 @@
 import type { Severity } from "../../findings/finding.js";
 import type { ScanResult } from "../../scan/scan.js";
-import { endpointRows } from "../shared/endpoint-rows.js";
-import { countsText, summarize } from "../shared/summary.js";
+import { groupFindings } from "../terminal/groups.js";
 
+const ROWS_SHOWN = 10;
 const cell = (s: string) => s.replace(/[\\`*_|<>[\]]/g, (c) => `\\${c}`).replace(/\s+/g, " ");
 
 export function renderMarkdown(result: ScanResult, failOn: Severity): string {
-  const summary = summarize(result.findings, failOn);
-  const out = [`## rlsmapper`, "", `${countsText(summary)} · ${summary.blocking ? `**${summary.blocking} blocking**` : "nothing blocking"}`, ""];
-  const rows = endpointRows(result.endpoints);
-  if (rows.length) {
-    out.push("### Endpoints that bypass RLS", "", "| Endpoint | Tables | Check |", "| --- | --- | --- |");
-    for (const r of rows) out.push(`| ${cell(r.label)} | ${cell(r.targets)} | ${r.risky ? `**${r.guard}**` : r.guard} |`);
-    out.push("");
-  }
-  const visible = result.findings.filter((f) => !f.suppressed && !f.baselined && f.severity !== "info");
-  if (visible.length) {
-    out.push("### Findings", "", "| Severity | Rule | Where | What |", "| --- | --- | --- | --- |");
-    for (const f of visible) {
-      const where = f.location ? cell(`${f.location.file}${f.location.line ? `:${f.location.line}` : ""}`) : "";
-      out.push(`| ${f.severity} | ${f.rule} | ${where} | ${cell(f.message)} |`);
+  const groups = groupFindings(result.findings, failOn).filter((g) => g.bucket !== "hidden");
+  const fix = groups.filter((g) => g.bucket === "fix").reduce((n, g) => n + g.rows.length, 0);
+  const look = groups.filter((g) => g.bucket === "look").reduce((n, g) => n + g.rows.length, 0);
+  const out = ["## rlsmapper", "", fix ? `**${fix} to fix** · ${look} worth a look` : `Nothing to fix · ${look} worth a look`, ""];
+  for (const g of groups) {
+    const n = g.rows.length;
+    out.push(`### ${g.bucket === "fix" ? "✖" : "!"} ${n} ${cell(g.rule.headline[n === 1 ? 0 : 1])}`, "");
+    for (const r of g.rows.slice(0, ROWS_SHOWN)) {
+      out.push(`- ${cell(r.subject)}${r.targets.length ? ` (${cell(r.targets.join(", "))})` : ""} · ${cell(r.where)}`);
     }
+    if (n > ROWS_SHOWN) out.push(`- … ${n - ROWS_SHOWN} more`);
+    out.push("", `Fix: ${cell(g.rule.fix)}`, "");
   }
+  for (const w of result.schema.warnings) out.push(`> ${cell(w)}`, "");
   return out.join("\n");
 }
