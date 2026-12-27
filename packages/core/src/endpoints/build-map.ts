@@ -8,6 +8,7 @@ import { guardBefore, strongestGuard } from "./guards/guard-before.js";
 import { HelperRoles } from "./guards/helper-role.js";
 import type { DataCall, Endpoint, EntryPoint } from "./model.js";
 import { findNextEntryPoints } from "./nextjs/entrypoints.js";
+import { middlewareChecksUser } from "./nextjs/middleware.js";
 import { guessOwnerColumn } from "./owner-guess.js";
 import { ownerValue } from "./ownership.js";
 import type { TraceScope } from "./values/source.js";
@@ -22,6 +23,8 @@ export interface MapOptions {
 export interface EndpointMap {
   endpoints: Endpoint[];
   resolver: ClientResolver;
+  /** middleware.ts gets the user, so it may protect some routes. */
+  middlewareAuth: boolean;
 }
 
 function relative(root: string, sf: SourceFile): string {
@@ -75,5 +78,6 @@ export function buildEndpointMap(project: Project, opts: MapOptions): EndpointMa
       endpoints.push({ entry, label: labelOf(entry), line: entry.fn.getStartLineNumber(), calls: callsFor(entry, opts, resolver, roles) });
     }
   }
-  return { endpoints, resolver };
+  const files = project.getSourceFiles().map((sf) => ({ sf, file: relative(opts.root, sf) }));
+  return { endpoints, resolver, middlewareAuth: middlewareChecksUser(files, roles) };
 }

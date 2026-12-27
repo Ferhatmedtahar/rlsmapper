@@ -7,7 +7,7 @@ function render(result: ScanResult, format: Format, opts: ScanCliOptions): strin
   if (format === "json") return renderJson(result, opts.failOn);
   if (format === "markdown") return renderMarkdown(result, opts.failOn);
   if (format === "sarif") return renderSarif(result, VERSION);
-  return renderTerminal(result, { color: opts.color, failOn: opts.failOn, showInfo: opts.showInfo });
+  return renderTerminal(result, { color: opts.color, failOn: opts.failOn, all: opts.all, map: opts.map, ...(opts.only ? { only: opts.only } : {}) });
 }
 
 export function writeOutputs(result: ScanResult, opts: ScanCliOptions): void {

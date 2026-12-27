@@ -121,13 +121,24 @@ This writes `.rlsmapper/schema.json` (tables, policies, grants, function setting
 - `publicTables`: tables anyone may read.
 - `ownerColumns`: owner columns the policies don't show.
 
-Silence one finding with a reason:
+Silence one finding with a reason, using the name shown next to its group:
 
 ```ts
-// rlsmapper-ignore C03: admin-only route, checked in the layout
+// rlsmapper-ignore no-owner-filter: admin-only route, checked in the layout
 ```
 
-A suppression without a reason is reported as I01 and not applied.
+The short ids (C03) still work. A suppression without a reason is reported and not applied.
+
+## Reading the output
+
+Findings are grouped by problem, five rows per group, with one fix line each. `✖` groups block the build, `!` groups are worth a look, and low-confidence findings are hidden but counted.
+
+- `--only no-user-check` lists one group in full.
+- `--all` shows every row and the hidden findings.
+- `--map` lists every endpoint that uses the secret key.
+- `--format json` has everything, including each migration statement that couldn't run.
+
+The scan skips git worktrees (such as `.claude/worktrees`), other checkouts inside the repo, editor folders and anything in `.gitignore`.
 
 ## Limits
 

@@ -1,5 +1,5 @@
 import { Node, SyntaxKind } from "ts-morph";
-import { callsIn, enclosingFunction, nameOfCallee, type FunctionLike } from "../ast.js";
+import { calleeFunction, callsIn, enclosingFunction, nameOfCallee, type FunctionLike } from "../ast.js";
 import type { GuardKind } from "../model.js";
 import { boundNames, isSessionGetterCall, stops } from "./auth-calls.js";
 import { refersTo, type HelperRoles } from "./helper-role.js";
@@ -21,6 +21,9 @@ function checkedBefore(scope: FunctionLike, getter: Node, target: Node): boolean
 /** The text a condition compares, with each local variable replaced by what it was set to. */
 function expandedText(condition: Node): string {
   const parts = [condition.getText()];
+  for (const call of condition.getDescendantsOfKind(SyntaxKind.CallExpression)) {
+    parts.push(calleeFunction(call)?.getBody()?.getText() ?? "");
+  }
   for (const id of condition.getDescendantsOfKind(SyntaxKind.Identifier)) {
     for (const d of id.getSymbol()?.getDeclarations() ?? []) {
       if (Node.isVariableDeclaration(d)) parts.push(d.getInitializer()?.getText() ?? "");
