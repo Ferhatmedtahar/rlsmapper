@@ -1,0 +1,186 @@
+---
+import { STATS } from "../../data/stats";
+
+const pct = Math.round((STATS.real / STATS.toFix) * 100);
+const cards = [
+  { value: String(STATS.apps), label: "public Next.js and Supabase apps scanned" },
+  { value: String(STATS.endpoints), label: `endpoints mapped, ${STATS.secretEndpoints} of them using the secret key` },
+  { value: `${STATS.appsWithHoles} in ${STATS.apps}`, label: "apps had a hole to fix" },
+  { value: `${pct}%`, label: `of the findings to fix were real holes (${STATS.real} of ${STATS.toFix})` },
+];
+const maxCount = Math.max(...STATS.found.map((f) => f.count));
+---
+
+<section id="results" class="section container" aria-labelledby="results-title">
+  <div class="section-head">
+    <h2 id="results-title"><span class="muted">Tested on real apps,</span><br />not just examples.</h2>
+    <p>
+      We ran rlsmapper with no configuration on {STATS.apps} public Next.js and Supabase apps from GitHub, then checked
+      every finding that would block a build by hand. A typical scan took {STATS.medianSeconds} seconds.
+    </p>
+  </div>
+  <ul class="cards">
+    {
+      cards.map((c) => (
+        <li class="card">
+          <span class="value">{c.value}</span>
+          <span class="label">{c.label}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="detail card">
+    <div>
+      <h3>What it found</h3>
+      <ul class="bars">
+        {
+          STATS.found.map((f) => (
+            <li>
+              <span class="what">{f.what}</span>
+              <span class="track">
+                <span class="real" style={`width:${(f.real / maxCount) * 100}%`} />
+                <span class="other" style={`width:${((f.count - f.real) / maxCount) * 100}%`} />
+              </span>
+              <span class="n">{f.count}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="legend">
+        <span class="swatch real" /> real hole <span class="swatch other" /> meant to be public
+      </p>
+    </div>
+    <div>
+      <h3>Scores</h3>
+      <ul class="scores">
+        {
+          STATS.scores.map((s) => (
+            <li>
+              <span class="count">{s.count}</span>
+              <span>{s.label}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+  <p class="note muted">
+    Run on {STATS.date}. Project names are left out on purpose, because the holes aren't fixed yet.
+  </p>
+</section>
+
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cards li {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.5rem;
+  }
+  .value {
+    font-size: 2.5rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .cards li:last-child .value {
+    color: var(--brand);
+  }
+  .label {
+    font-size: var(--text-small);
+    color: var(--fg-light);
+  }
+  .detail {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem 3rem;
+    margin-top: 1rem;
+    padding: 1.75rem;
+  }
+  h3 {
+    margin-bottom: 1rem;
+  }
+  .bars,
+  .scores {
+    display: grid;
+    gap: 0.875rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bars li {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) 1fr 2rem;
+    align-items: center;
+    gap: 1rem;
+    font-size: var(--text-small);
+  }
+  .what {
+    color: var(--fg-light);
+  }
+  .track {
+    display: flex;
+    height: 0.5rem;
+    overflow: hidden;
+    background: var(--surface-3);
+    border-radius: 999px;
+  }
+  .real {
+    background: var(--brand);
+  }
+  .other {
+    background: var(--fg-muted);
+  }
+  .n {
+    text-align: right;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+    color: var(--fg-lighter);
+  }
+  .swatch {
+    display: inline-block;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 2px;
+  }
+  .swatch.other {
+    margin-left: 0.75rem;
+  }
+  .scores li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    color: var(--fg-light);
+  }
+  .count {
+    min-width: 2ch;
+    font-size: 1.5rem;
+    color: var(--fg);
+  }
+  .note {
+    margin-top: 1rem;
+    font-size: var(--text-small);
+  }
+  @media (max-width: 52rem) {
+    .detail {
+      grid-template-columns: 1fr;
+    }
+    .bars li {
+      grid-template-columns: 1fr 2rem;
+    }
+    .track {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+</style>

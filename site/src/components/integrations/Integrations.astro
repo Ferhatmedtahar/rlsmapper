@@ -90,8 +90,10 @@ const href = (path: string) => `${SITE.repo}/tree/main/${path}`;
     font-size: 0.9375rem;
   }
   code {
+    display: block;
     margin-top: auto;
     padding: 0.5rem 0.75rem;
+    overflow-wrap: anywhere;
     font-size: 0.8125rem;
     color: var(--fg-light);
     background: var(--bg-alt);

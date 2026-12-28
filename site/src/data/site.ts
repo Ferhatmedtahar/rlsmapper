@@ -10,6 +10,7 @@ export const SITE = {
 export const NAV = [
   { label: "Why", href: "#danger" },
   { label: "How it works", href: "#how" },
+  { label: "Results", href: "#results" },
   { label: "Checks", href: "#rules" },
   { label: "Where it runs", href: "#integrations" },
 ];

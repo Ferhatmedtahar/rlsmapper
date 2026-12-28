@@ -2,6 +2,22 @@
 
 The release bar from the plan: at least 8 in 10 findings that block a build must be real.
 
+## Run of Dec 28, 2026
+
+Same 20 projects, current version, no configuration. Findings are now counted once per endpoint or object, not once per table.
+
+| | |
+| --- | --- |
+| Endpoints mapped | 380, of which 36 use the secret key |
+| Projects with something to fix | 4 of 20 |
+| Places to fix | 10 |
+| Real holes among them | 8 (80%) |
+| Worth a look | 76 |
+| Scores | 16 Great, 3 Needs work, 1 Critical |
+| Median scan time | 2.7 s |
+
+The 2 places to fix that aren't holes are the same as in the first run: a public docs search that reads with the secret key on purpose, and a public profile view.
+
 ## Run of Dec 26, 2026
 
 20 public Next.js and Supabase repositories from GitHub search, shallow clones of their default branch, scanned with no configuration. The list is in [precision/corpus.txt](precision/corpus.txt).
