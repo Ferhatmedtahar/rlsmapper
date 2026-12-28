@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/public/favicon.svg" width="64" height="64" alt="rlsmapper logo">
+  <img src="https://raw.githubusercontent.com/Ferhatmedtahar/rlsmapper/main/site/public/favicon.svg" width="64" height="64" alt="rlsmapper logo">
 </p>
 
 <h1 align="center">rlsmapper</h1>

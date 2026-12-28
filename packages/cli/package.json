@@ -1,6 +1,6 @@
 {
   "name": "rlsmapper",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find every Next.js endpoint and Supabase edge function that bypasses RLS, before it ships.",
   "license": "MIT",
   "type": "module",
@@ -39,7 +39,7 @@
     "github-action",
     "service-role"
   ],
-  "homepage": "https://github.com/Ferhatmedtahar/rlsmapper#readme",
+  "homepage": "https://rlsmapper.vercel.app",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Ferhatmedtahar/rlsmapper.git",
