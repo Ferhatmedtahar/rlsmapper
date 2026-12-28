@@ -93,7 +93,7 @@ Each check lives in its own folder under [packages/core/src/rules](https://githu
 | Pre-commit hook | Husky, lefthook or a plain git hook: [integrations/pre-commit](https://github.com/Ferhatmedtahar/rlsmapper/tree/main/integrations/pre-commit) |
 | GitHub Actions | A comment and code scanning alerts on every pull request: [integrations/github-action](https://github.com/Ferhatmedtahar/rlsmapper/tree/main/integrations/github-action) |
 | GitLab CI | Fails the pipeline on a new hole: [integrations/gitlab-ci](https://github.com/Ferhatmedtahar/rlsmapper/tree/main/integrations/gitlab-ci) |
-| Coding agents | One `SKILL.md` for Claude Code, Codex, Cursor and others: [integrations/skill](https://github.com/Ferhatmedtahar/rlsmapper/tree/main/integrations/skill/rlsmapper) |
+| Coding agents | `npx skills add Ferhatmedtahar/rlsmapper` adds the skill to Claude Code, Codex, Cursor and others: [skills](https://github.com/Ferhatmedtahar/rlsmapper/tree/main/skills) |
 
 ## Limits
 

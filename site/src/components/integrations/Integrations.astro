@@ -33,11 +33,11 @@ const href = (path: string) => `${SITE.repo}/tree/main/${path}`;
       ))
     }
     <li class="wide">
-      <a class="card item" href={href("integrations/skill/rlsmapper")}>
+      <a class="card item" href="#skill">
         <span class="head">
           <h3>Agent skill</h3>
         </span>
-        <p>One SKILL.md file teaches your coding agent to run the scan and explain each finding. It works in agents that read skills.</p>
+        <p>One SKILL.md file teaches your coding agent the rules and has it run the scan. Add it with one command.</p>
         <ul class="agents">
           {
             AGENTS.map((a) => (

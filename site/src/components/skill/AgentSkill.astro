@@ -1,0 +1,156 @@
+---
+import { Code } from "astro:components";
+import { AGENTS } from "../../data/integrations";
+import { SKILL_TABS } from "../../data/skill";
+import { SITE } from "../../data/site";
+import Icon from "../ui/Icon.astro";
+---
+
+<section id="skill" class="section container" aria-labelledby="skill-title">
+  <div class="section-head">
+    <h2 id="skill-title"><span class="muted">Teach your coding agent</span><br />to check its own work.</h2>
+    <p>
+      The rlsmapper skill gives your agent the rules that keep RLS in force, and has it run the scan before it finishes a
+      change that touches Supabase.
+    </p>
+  </div>
+  <div class="card panel">
+    <div class="tabs" role="tablist" aria-label="Ways to add the skill">
+      {
+        SKILL_TABS.map((t, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`skill-tab-${t.id}`}
+            aria-controls={`skill-panel-${t.id}`}
+            aria-selected={i === 0 ? "true" : "false"}
+          >
+            {t.label}
+          </button>
+        ))
+      }
+    </div>
+    {
+      SKILL_TABS.map((t, i) => (
+        <div class="tabpanel" role="tabpanel" id={`skill-panel-${t.id}`} aria-labelledby={`skill-tab-${t.id}`} hidden={i !== 0}>
+          <p class="note">{t.note}</p>
+          <div class="code">
+            <Code code={t.code} lang={t.lang as "bash"} theme="github-dark-default" wrap />
+            <button type="button" class="btn btn-default btn-sm copy" data-skill-copy={t.code}>
+              Copy
+            </button>
+          </div>
+        </div>
+      ))
+    }
+    <ul class="agents" aria-label="Agents that read skills">
+      {
+        AGENTS.map((a) => (
+          <li>
+            <Icon name={a.icon} size={18} label={a.name} />
+            <span>{a.name}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+  <p class="more muted">
+    The skill is one file: <a href={`${SITE.repo}/blob/main/skills/rlsmapper/SKILL.md`}>read SKILL.md on GitHub</a>.
+  </p>
+</section>
+
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>("#skill [role=tab]")];
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => {
+      for (const t of tabs) {
+        const selected = t === tab;
+        t.setAttribute("aria-selected", String(selected));
+        document.getElementById(t.getAttribute("aria-controls")!)!.hidden = !selected;
+      }
+    });
+  }
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-skill-copy]")) {
+    button.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(button.dataset.skillCopy ?? "");
+      button.textContent = "Copied";
+      setTimeout(() => (button.textContent = "Copy"), 1500);
+    });
+  }
+</script>
+
+<style>
+  .panel {
+    padding: 1.25rem;
+  }
+  .tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--bg-alt);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+  }
+  [role="tab"] {
+    height: 2rem;
+    padding-inline: 0.75rem;
+    font: inherit;
+    font-size: var(--text-small);
+    color: var(--fg-light);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  [role="tab"][aria-selected="true"] {
+    color: var(--fg);
+    background: var(--surface-3);
+    border-color: var(--border-stronger);
+  }
+  .note {
+    margin-block: 1.25rem 0.75rem;
+    color: var(--fg-light);
+    font-size: 0.9375rem;
+  }
+  .code {
+    position: relative;
+  }
+  .code :global(pre) {
+    margin: 0;
+    padding: 1.25rem 6rem 1.25rem 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    background: var(--bg-alt) !important;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+  }
+  .copy {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+  .agents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    margin: 1.5rem 0 0;
+    padding: 1.25rem 0 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+  .agents li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--text-small);
+    color: var(--fg-light);
+  }
+  .more {
+    margin-top: 1rem;
+    font-size: var(--text-small);
+  }
+  .more a {
+    color: var(--fg-light);
+  }
+</style>
