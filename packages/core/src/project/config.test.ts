@@ -23,6 +23,16 @@ describe("loadConfig", () => {
       expect(config.ownerColumns).toEqual({ "public.notes": "author_id" });
     });
   });
+  it("defaults the admin role to admin and lets you change it", () => {
+    withConfig(JSON.stringify({}), (root) => {
+      expect(loadConfig(root).config.adminRoles).toEqual(["admin"]);
+    });
+    withConfig(JSON.stringify({ adminRoles: ["supervisor", "organizer"], roleGuards: ["requireStaff"] }), (root) => {
+      const { config } = loadConfig(root);
+      expect(config.adminRoles).toEqual(["supervisor", "organizer"]);
+      expect(config.roleGuards).toEqual(["requireStaff"]);
+    });
+  });
   it("warns about unknown settings", () => {
     withConfig(JSON.stringify({ gaurds: [] }), (root) => {
       expect(loadConfig(root).warnings[0]).toMatch(/gaurds/);

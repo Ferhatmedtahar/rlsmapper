@@ -113,13 +113,19 @@ This writes `.rlsmapper/schema.json` (tables, policies, grants, function setting
   "guards": ["requireUser"],
   "publicTables": ["posts"],
   "ownerColumns": { "notes": "author_id" },
-  "ignorePaths": ["scripts/"]
+  "ignorePaths": ["scripts/"],
+  "adminRoles": ["admin", "supervisor"],
+  "adminPaths": ["admin", "dashboard"],
+  "roleGuards": ["requireAdmin"]
 }
 ```
 
 - `guards`: your own helpers that verify the user and throw or redirect when there is none. Helpers that call `getUser()` and throw or `redirect()` are found without this.
 - `publicTables`: tables anyone may read.
 - `ownerColumns`: owner columns the policies don't show.
+- `adminRoles`: the role names that mean admin in your app. Default `["admin"]`.
+- `adminPaths`: folders or route names that hold admin endpoints, such as `app/api/admin`. Default `["admin"]`. An endpoint there that checks a user is signed in but never looks at a role is reported as worth a look, because any signed-in user could call it.
+- `roleGuards`: your own helpers that check the role, if the scan doesn't spot them.
 
 Silence one finding with a reason, using the name shown next to its group:
 

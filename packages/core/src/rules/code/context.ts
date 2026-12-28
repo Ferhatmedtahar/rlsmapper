@@ -11,6 +11,8 @@ export interface CodeContext {
   /** "schema.name" of security definer functions, from the schema. */
   definerFunctions: Set<string>;
   hasSchema: boolean;
+  /** From the config: what counts as an admin route and as a role check. */
+  admin: { roles: string[]; paths: string[]; roleGuards: string[] };
 }
 
 export interface CodeRuleMeta {

@@ -76,7 +76,7 @@ export async function scan(root: string, options: ScanOptions = {}): Promise<Sca
   const definerFunctions = new Set(
     (schema.snapshot?.functions ?? []).filter((f) => f.securityDefiner).map((f) => `${f.schema}.${f.name}`),
   );
-  let codeFindings = runCodeRules({ root, project, map, publicTables, ownerColumns, definerFunctions, hasSchema: !!schema.snapshot });
+  let codeFindings = runCodeRules({ root, project, map, publicTables, ownerColumns, definerFunctions, hasSchema: !!schema.snapshot, admin: { roles: config.adminRoles, paths: config.adminPaths, roleGuards: config.roleGuards } });
   if (options.onlyFiles) {
     const only = new Set(options.onlyFiles);
     codeFindings = codeFindings.filter((f) => !f.location || only.has(f.location.file));

@@ -16,6 +16,12 @@ export interface RlsmapperConfig {
   exposedSchemas?: string[];
   /** Path prefixes (relative to the root) to leave out of the code scan. */
   ignorePaths: string[];
+  /** Role names that mean "admin" in this project, e.g. "admin", "supervisor". */
+  adminRoles: string[];
+  /** Folder or route names that hold admin endpoints, e.g. "admin", "dashboard". */
+  adminPaths: string[];
+  /** Your own helpers that check the user's role, e.g. "requireAdmin". */
+  roleGuards: string[];
 }
 
 export const CONFIG_FILE = "rlsmapper.config.json";
@@ -25,6 +31,9 @@ export const DEFAULT_CONFIG: RlsmapperConfig = {
   publicTables: [],
   ownerColumns: {},
   ignorePaths: [],
+  adminRoles: ["admin"],
+  adminPaths: ["admin"],
+  roleGuards: [],
 };
 
 export function loadConfig(root: string): { config: RlsmapperConfig; warnings: string[] } {
@@ -42,13 +51,16 @@ export function loadConfig(root: string): { config: RlsmapperConfig; warnings: s
   }
   const obj = raw as Record<string, unknown>;
   const config: RlsmapperConfig = { ...DEFAULT_CONFIG, ownerColumns: {} };
-  const known = new Set(["$schema", "guards", "publicTables", "ownerColumns", "exposedSchemas", "ignorePaths"]);
+  const known = new Set(["$schema", "guards", "publicTables", "ownerColumns", "exposedSchemas", "ignorePaths", "adminRoles", "adminPaths", "roleGuards"]);
   for (const key of Object.keys(obj)) {
     if (!known.has(key)) warnings.push(`${CONFIG_FILE}: unknown setting "${key}" was ignored.`);
   }
   config.guards = stringArray(obj.guards, "guards");
   config.publicTables = stringArray(obj.publicTables, "publicTables");
   config.ignorePaths = stringArray(obj.ignorePaths, "ignorePaths");
+  if (obj.adminRoles !== undefined) config.adminRoles = stringArray(obj.adminRoles, "adminRoles");
+  if (obj.adminPaths !== undefined) config.adminPaths = stringArray(obj.adminPaths, "adminPaths");
+  config.roleGuards = stringArray(obj.roleGuards, "roleGuards");
   if (obj.exposedSchemas !== undefined) config.exposedSchemas = stringArray(obj.exposedSchemas, "exposedSchemas");
   if (obj.ownerColumns !== undefined) {
     if (!obj.ownerColumns || typeof obj.ownerColumns !== "object" || Array.isArray(obj.ownerColumns)) {
