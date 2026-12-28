@@ -9,3 +9,6 @@ coverage/
 !.env.example
 # Fixture env files are fake and are needed by tests
 !fixtures/**/.env.local
+# Local design work, never committed
+rebuilds/
+.sitewright/
