@@ -1,22 +1,30 @@
 $ npx rlsmapper scan
+✓ Reading your schema · 3 tables 0.9s
+✓ Reading your code · 12 files 0.1s
+✓ Finding endpoints · 5 endpoints 0.2s
+✓ Running checks · 17 findings 0.1s
 
-Schema     supabase/migrations · 3 tables · 3 policies
-Endpoints  5 found
+✖ 2 places let the secret key reach the browser  secret-key-exposed
+    NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY  .env.local:4
+    client component                       components/admin-panel.tsx:7
+    Fix: Keep the secret key in a server-only variable without NEXT_PUBLIC_, and rotate it if it was exposed.
 
-Endpoints that bypass RLS
-  PATCH app/api/notes/[id]/route.ts       notes     no user check
-  POST app/api/notes/route.ts             notes     getSession only
-  GET app/api/notes/[id]/route.ts         notes     user checked
-  edge function send-digest               notes     no user check
+✖ 1 table has RLS turned off  rls-off
+    public.audit_log  supabase/migrations
+    Fix: Enable row level security on the table and add policies.
 
-Findings
-  HIGH     C02  Secret-key query with no user check
-             Uses the secret key on notes without checking who is calling.
-             app/api/notes/[id]/route.ts:22
+✖ 2 endpoints use the secret key without checking who is calling  no-user-check
+    updateProfile() action  profiles  app/actions/profile.ts:7
+    PATCH /api/notes/[id]   notes     app/api/notes/[id]/route.ts:22
+    Fix: Check the user with supabase.auth.getUser() and return 401 when there is none, before the query.
 
-  HIGH     S03  Null hole: policy lets anonymous callers in
-             Policy "edit own notes" passes when auth.uid() is null.
-             supabase/migrations
+… 6 more problems
 
-3 critical, 7 high, 2 medium
-9 blocking
+  49 / 100  Critical
+  ████████████████████░░░░░░░░░░░░░░░░░░░░
+
+  Database     59  ████████████░░░░░░░░
+  Endpoints    42  ████████░░░░░░░░░░░░
+  Secret key   63  █████████████░░░░░░░
+
+9 to fix · 2 worth a look · 6 hidden (--all shows them)

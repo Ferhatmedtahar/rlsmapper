@@ -44,7 +44,9 @@ export function scoreFindings(findings: Finding[], failOn: Severity): Score {
   const areas = { database: toScore(points.database), endpoints: toScore(points.endpoints), secrets: toScore(points.secrets) };
   // Geometric mean, so one bad area pulls the total down hard.
   const mean = Math.round(Math.cbrt((areas.database / 100) * (areas.endpoints / 100) * (areas.secrets / 100)) * 100);
-  const critical = groups.some((g) => g.bucket === "fix" && g.severity === "critical");
-  const total = critical ? Math.min(mean, 49) : mean;
+  const toFix = groups.filter((g) => g.bucket === "fix");
+  // Anything left to fix keeps the score out of "Good" and "Great"; a critical problem, out of "Needs work".
+  const cap = toFix.some((g) => g.severity === "critical") ? 49 : toFix.length ? 74 : 100;
+  const total = Math.min(mean, cap);
   return { total, label: labelFor(total), areas };
 }

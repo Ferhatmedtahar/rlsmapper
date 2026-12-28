@@ -35,6 +35,9 @@ describe("scoreFindings", () => {
   it("never rates a critical finding above 49", () => {
     expect(scoreFindings([finding("C06", "critical")], "high").total).toBeLessThanOrEqual(49);
   });
+  it("never rates a project with something to fix as Good", () => {
+    expect(scoreFindings([finding("C02", "high")], "high").total).toBeLessThanOrEqual(74);
+  });
   it("counts worth-a-look findings lightly", () => {
     expect(scoreFindings([finding("C05", "medium", 0, "medium")], "high").total).toBeGreaterThanOrEqual(90);
   });

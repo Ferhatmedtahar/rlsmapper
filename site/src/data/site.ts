@@ -1,14 +1,15 @@
 export const SITE = {
   name: "rlsmapper",
-  title: "rlsmapper: find Next.js endpoints that bypass Supabase RLS",
+  title: "rlsmapper: find the Supabase security holes in your Next.js app",
   description:
-    "A free, open-source CLI that maps every Next.js endpoint and edge function that uses the Supabase secret key, and flags the ones that skip the user check.",
+    "A free, open-source CLI that reads your Supabase schema and your Next.js code, finds the endpoints and policies that let the wrong person reach your data, and scores your project out of 100.",
   repo: "https://github.com/Ferhatmedtahar/rlsmapper",
   command: "npx rlsmapper scan",
 };
 
 export const NAV = [
-  { label: "Rules", href: "#rules" },
+  { label: "How it works", href: "#how" },
+  { label: "Checks", href: "#rules" },
   { label: "Where it runs", href: "#integrations" },
   { label: "GitHub", href: SITE.repo },
 ];

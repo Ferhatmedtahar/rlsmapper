@@ -5,9 +5,9 @@ import CopyCommand from "./CopyCommand.astro";
 ---
 
 <section class="hero container" aria-labelledby="hero-title">
-  <h1 id="hero-title" class="reveal">Find every Next.js endpoint that bypasses Supabase RLS.</h1>
+  <h1 id="hero-title" class="reveal">Find the Supabase holes in your Next.js app before someone else does.</h1>
   <div class="aside">
-    <p class="reveal">A free CLI that maps where your code uses the secret key and flags the routes that skip the user check. It only reports; it never changes your code.</p>
+    <p class="reveal">It reads your schema and your code, finds every endpoint that can reach your data, and shows which ones let the wrong person in, with a fix for each. It only reports. It never changes your code or your database.</p>
     <CopyCommand command={SITE.command} />
   </div>
   <pre class="terminal" aria-label="Example output of rlsmapper scan"><code>{sample}</code></pre>
