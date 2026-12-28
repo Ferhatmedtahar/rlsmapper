@@ -8,8 +8,8 @@ export const SITE = {
 };
 
 export const NAV = [
+  { label: "Why", href: "#danger" },
   { label: "How it works", href: "#how" },
   { label: "Checks", href: "#rules" },
   { label: "Where it runs", href: "#integrations" },
-  { label: "GitHub", href: SITE.repo },
 ];

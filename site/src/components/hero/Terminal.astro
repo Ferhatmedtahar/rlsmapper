@@ -1,0 +1,82 @@
+---
+import sample from "../../data/sample-output.txt?raw";
+
+/** Colours each line of the sample output the way the CLI does. */
+function classOf(line: string): string {
+  if (line.startsWith("$")) return "cmd";
+  if (line.startsWith("✓")) return "ok";
+  if (line.startsWith("✖")) return "bad";
+  if (line.startsWith("!")) return "warn";
+  if (line.trim().startsWith("Fix:")) return "fix";
+  if (/\d+ \/ 100/.test(line)) return "score";
+  if (/█|░/.test(line)) return "bar";
+  if (line.startsWith("…")) return "dim";
+  return "";
+}
+const lines = sample.trimEnd().split("\n");
+---
+
+<figure class="terminal card">
+  <figcaption>
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    <span class="title">Terminal</span>
+  </figcaption>
+  <pre aria-label="Example output of rlsmapper scan"><code>{lines.map((l) => <span class={`line ${classOf(l)}`}>{l || " "}</span>)}</code></pre>
+</figure>
+
+<style>
+  .terminal {
+    margin: 0;
+    overflow: hidden;
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.5rem;
+    padding-inline: 1rem;
+    border-bottom: 1px solid var(--border-strong);
+  }
+  .dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    background: var(--surface-3);
+    border-radius: 999px;
+  }
+  .title {
+    margin-left: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--fg-lighter);
+  }
+  pre {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
+    line-height: 1.75;
+    color: var(--fg-light);
+  }
+  .line {
+    display: block;
+    white-space: pre;
+  }
+  .cmd {
+    color: var(--fg);
+  }
+  .ok,
+  .fix {
+    color: var(--brand);
+  }
+  .bad {
+    color: var(--danger);
+  }
+  .warn,
+  .score {
+    color: var(--warning);
+  }
+  .bar {
+    color: var(--warning);
+  }
+  .dim {
+    color: var(--fg-muted);
+  }
+</style>

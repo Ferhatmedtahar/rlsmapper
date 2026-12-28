@@ -1,34 +1,56 @@
 ---
 import { NAV, SITE } from "../../data/site";
+import Icon from "../ui/Icon.astro";
+import Logo from "../ui/Logo.astro";
 ---
 
-<header class="header container">
-  <a class="logo" href="/" aria-label={`${SITE.name} home`}>
-    <img src="/favicon.svg" alt="" width="20" height="20" />
-    <span>{SITE.name}</span>
-  </a>
-  <nav aria-label="Main">
-    <ul>
-      {NAV.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
-    </ul>
-  </nav>
+<header class="header">
+  <div class="inner container">
+    <a class="logo" href="/" aria-label={`${SITE.name} home`}>
+      <Logo />
+      <span>{SITE.name}</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        {NAV.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="actions">
+      <a class="btn btn-default btn-sm" href={SITE.repo}>
+        <Icon name="github" size={16} />
+        <span>GitHub</span>
+      </a>
+      <a class="btn btn-primary btn-sm" href="#start">Get started</a>
+    </div>
+  </div>
 </header>
 
 <style>
   .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(18, 18, 18, 0.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .inner {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    min-height: 4.5rem;
+    gap: 2rem;
+    height: var(--header-h);
   }
   .logo {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    min-height: 44px;
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     text-decoration: none;
+  }
+  nav {
+    flex: 1;
   }
   ul {
     display: flex;
@@ -40,15 +62,28 @@ import { NAV, SITE } from "../../data/site";
   nav a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    height: 2rem;
     padding-inline: 0.75rem;
     font-size: var(--text-small);
-    color: var(--color-muted);
+    color: var(--fg-light);
     text-decoration: none;
-    transition: color 160ms;
+    border-radius: var(--radius);
+    transition: color 150ms;
   }
   nav a:hover,
   nav a:focus-visible {
-    color: var(--color-text);
+    color: var(--fg);
+  }
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  @media (max-width: 52rem) {
+    nav {
+      display: none;
+    }
+    .actions {
+      margin-left: auto;
+    }
   }
 </style>

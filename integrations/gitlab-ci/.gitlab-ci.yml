@@ -1,0 +1,11 @@
+rlsmapper:
+  image: node:22
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - npx --yes rlsmapper scan --fail-on high --markdown rlsmapper.md
+  artifacts:
+    when: always
+    paths:
+      - rlsmapper.md

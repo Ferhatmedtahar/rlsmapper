@@ -1,47 +1,120 @@
 ---
-import { INTEGRATIONS } from "../../data/integrations";
+import { AGENTS, INTEGRATIONS } from "../../data/integrations";
 import { SITE } from "../../data/site";
+import Icon from "../ui/Icon.astro";
+
+const href = (path: string) => `${SITE.repo}/tree/main/${path}`;
 ---
 
 <section id="integrations" class="section container" aria-labelledby="integrations-title">
-  <h2 id="integrations-title">Where it runs</h2>
-  <ul>
+  <div class="section-head">
+    <h2 id="integrations-title"><span class="muted">Run it where you work,</span><br />before the hole ships.</h2>
+  </div>
+  <ul class="grid">
     {
       INTEGRATIONS.map((item) => (
         <li>
-          <a class="row" href={`${SITE.repo}/tree/main/${item.href}`}>
-            <span class="name">{item.name}</span>
-            <code>{item.detail}</code>
+          <a class="card item" href={href(item.href)}>
+            <span class="head">
+              {item.icon === "terminal" ? (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m5 8 4 4-4 4" />
+                  <path d="M12 17h7" />
+                </svg>
+              ) : item.icon ? (
+                <Icon name={item.icon} size={20} />
+              ) : null}
+              <h3>{item.name}</h3>
+            </span>
+            <p>{item.detail}</p>
+            <code>{item.command}</code>
           </a>
         </li>
       ))
     }
+    <li class="wide">
+      <a class="card item" href={href("integrations/skill/rlsmapper")}>
+        <span class="head">
+          <h3>Agent skill</h3>
+        </span>
+        <p>One SKILL.md file teaches your coding agent to run the scan and explain each finding. It works in agents that read skills.</p>
+        <ul class="agents">
+          {
+            AGENTS.map((a) => (
+              <li title={a.name}>
+                <Icon name={a.icon} size={22} label={a.name} />
+                <span>{a.name}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </a>
+    </li>
   </ul>
 </section>
 
 <style>
-  ul {
-    margin: 3rem 0 0;
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+    margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--color-line);
   }
-  .row {
+  .wide {
+    grid-column: 1 / -1;
+  }
+  .item {
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    min-height: 44px;
-    padding: 1.25rem 0.5rem;
-    border-bottom: 1px solid var(--color-line);
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100%;
+    padding: 1.5rem;
     text-decoration: none;
-    transition: background-color 160ms;
+    transition: border-color 150ms, background-color 150ms;
   }
-  .row:hover,
-  .row:focus-visible {
-    background: var(--color-surface);
+  .item:hover,
+  .item:focus-visible {
+    background: var(--surface-2);
+    border-color: var(--border-stronger);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--fg);
+  }
+  p {
+    color: var(--fg-light);
+    font-size: 0.9375rem;
   }
   code {
-    color: var(--color-muted);
+    margin-top: auto;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--fg-light);
+    background: var(--bg-alt);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+  }
+  .agents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .agents li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    font-size: var(--text-small);
+    color: var(--fg-light);
+    background: var(--bg-alt);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
   }
 </style>

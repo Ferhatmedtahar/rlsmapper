@@ -1,24 +1,53 @@
 ---
 import { SITE } from "../../data/site";
+import Icon from "../ui/Icon.astro";
+import Logo from "../ui/Logo.astro";
 ---
 
-<footer class="footer container">
-  <span>MIT licensed</span>
-  <a href={SITE.repo}>Source on GitHub</a>
+<footer class="footer">
+  <div class="inner container">
+    <a class="logo" href="/" aria-label={`${SITE.name} home`}>
+      <Logo size={18} />
+      <span>{SITE.name}</span>
+    </a>
+    <span class="muted">Free and open source, MIT licensed. Not affiliated with Supabase.</span>
+    <a class="gh" href={SITE.repo}>
+      <Icon name="github" size={18} />
+      <span>Source on GitHub</span>
+    </a>
+  </div>
 </footer>
 
 <style>
   .footer {
-    display: flex;
-    justify-content: space-between;
-    padding-block: 2rem;
-    border-top: 1px solid var(--color-line);
-    font-size: var(--text-small);
-    color: var(--color-muted);
+    margin-top: var(--space);
+    border-top: 1px solid var(--border);
   }
-  a {
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-block: 2rem;
+    font-size: var(--text-small);
+  }
+  .logo,
+  .gh {
     display: inline-flex;
     align-items: center;
+    gap: 0.5rem;
     min-height: 44px;
+    text-decoration: none;
+  }
+  .logo {
+    font-weight: 600;
+  }
+  .gh {
+    color: var(--fg-light);
+    transition: color 150ms;
+  }
+  .gh:hover {
+    color: var(--fg);
   }
 </style>

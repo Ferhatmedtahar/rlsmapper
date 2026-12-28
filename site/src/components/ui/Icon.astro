@@ -1,0 +1,18 @@
+---
+interface Props {
+  name: string;
+  size?: number;
+  label?: string;
+}
+const { name, size = 20, label } = Astro.props;
+const files = import.meta.glob<string>("../../icons/*.svg", { query: "?raw", import: "default", eager: true });
+const raw = files[`../../icons/${name}.svg`];
+if (!raw) throw new Error(`Unknown icon ${name}`);
+const svg = raw
+  .replace(/<title>.*?<\/title>/, "")
+  .replace(/\s(width|height)="[^"]*"/g, "")
+  .replace(/\sstyle="[^"]*"/, "")
+  .replace("<svg", `<svg width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}${raw.includes("fill=") ? "" : ' fill="currentColor"'}`);
+---
+
+<Fragment set:html={svg} />

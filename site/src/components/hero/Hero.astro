@@ -1,65 +1,63 @@
 ---
-import sample from "../../data/sample-output.txt?raw";
 import { SITE } from "../../data/site";
+import Icon from "../ui/Icon.astro";
 import CopyCommand from "./CopyCommand.astro";
+import Terminal from "./Terminal.astro";
 ---
 
-<section class="hero container" aria-labelledby="hero-title">
-  <h1 id="hero-title" class="reveal">Find the Supabase holes in your Next.js app before someone else does.</h1>
-  <div class="aside">
-    <p class="reveal">It reads your schema and your code, finds every endpoint that can reach your data, and shows which ones let the wrong person in, with a fix for each. It only reports. It never changes your code or your database.</p>
-    <CopyCommand command={SITE.command} />
+<section id="start" class="hero container" aria-labelledby="hero-title">
+  <div class="top">
+    <h1 id="hero-title">
+      <span>Find the RLS holes</span>
+      <span class="brand">before someone else does</span>
+    </h1>
+    <p class="lead">
+      rlsmapper reads your Supabase schema and your Next.js code, finds every endpoint that can reach your data, and shows
+      which ones let the wrong person in. It only reports. It never changes your code or your database.
+    </p>
   </div>
-  <pre class="terminal" aria-label="Example output of rlsmapper scan"><code>{sample}</code></pre>
+  <div class="actions">
+    <CopyCommand command={SITE.command} />
+    <a class="btn btn-default" href={SITE.repo}>
+      <Icon name="github" size={16} />
+      <span>View on GitHub</span>
+    </a>
+  </div>
+  <Terminal />
 </section>
 
 <style>
   .hero {
+    padding-block: clamp(4rem, 10vw, 7rem) 0;
+  }
+  .top {
     display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    gap: 2rem var(--gutter);
-    padding-block: clamp(3rem, 8vw, 6rem) var(--space);
+    grid-template-columns: 1.2fr 1fr;
+    gap: 2rem 4rem;
+    align-items: end;
   }
-  h1 {
-    grid-column: 1 / span 9;
+  h1 span {
+    display: block;
   }
-  .aside {
-    grid-column: 7 / -1;
-    display: grid;
-    gap: 1.5rem;
-    color: var(--color-muted);
+  .lead {
+    color: var(--fg-light);
+    font-size: 1.0625rem;
   }
-  .terminal {
-    grid-column: 1 / -1;
-    margin: 2rem 0 0;
-    padding: clamp(1rem, 3vw, 2rem);
-    overflow-x: auto;
-    background: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius);
-    line-height: 1.7;
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block: 2.5rem 3rem;
   }
-  .reveal {
-    animation: rise 800ms var(--ease-out) both;
+  .actions :global(.copy) {
+    min-width: min(100%, 20rem);
   }
-  .aside .reveal {
-    animation-delay: 80ms;
+  .actions .btn {
+    height: 2.75rem;
   }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(0.75rem);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .reveal {
-      animation: none;
-    }
-  }
-  @media (max-width: 48rem) {
-    h1,
-    .aside {
-      grid-column: 1 / -1;
+  @media (max-width: 52rem) {
+    .top {
+      grid-template-columns: 1fr;
     }
   }
 </style>

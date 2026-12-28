@@ -2,87 +2,203 @@
 import { RULE_CATALOG } from "@rlsmapper/core/catalog";
 import { SITE } from "../../data/site";
 
-const groups = [
-  { kind: "code", title: "In your app code" },
-  { kind: "database", title: "In your database" },
-  { kind: "dynamic", title: "With two real users, against a local Supabase" },
-] as const;
+const rules = RULE_CATALOG.filter((r) => r.kind !== "meta");
+const tabs = [
+  { kind: "all", label: "All" },
+  { kind: "code", label: "App code" },
+  { kind: "database", label: "Database" },
+  { kind: "dynamic", label: "Two users" },
+].map((t) => ({ ...t, count: t.kind === "all" ? rules.length : rules.filter((r) => r.kind === t.kind).length }));
 const href = (kind: string, folder: string) => `${SITE.repo}/tree/main/packages/core/src/rules/${kind}/${folder}`;
 ---
 
 <section id="rules" class="section container" aria-labelledby="rules-title">
-  <h2 id="rules-title">{RULE_CATALOG.filter((r) => r.kind !== "meta").length} checks</h2>
-  {
-    groups.map((group) => (
-      <div class="group">
-        <h3>{group.title}</h3>
-        <ul>
-          {RULE_CATALOG.filter((r) => r.kind === group.kind).map((rule) => (
-            <li>
-              <a class="row" href={href(rule.kind, rule.folder)}>
-                <code>{rule.name}</code>
-                <span class="title">{rule.title}</span>
-                <span class="summary">{rule.summary}</span>
-                {rule.severity === "critical" && <span class="badge">critical</span>}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ))
-  }
+  <div class="section-head">
+    <h2 id="rules-title"><span class="muted">{rules.length} checks,</span><br />each one a hole people really leave.</h2>
+  </div>
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="Filter checks">
+      {
+        tabs.map((t, i) => (
+          <button type="button" role="tab" aria-selected={i === 0 ? "true" : "false"} data-kind={t.kind}>
+            {t.label} <span class="count">{t.count}</span>
+          </button>
+        ))
+      }
+    </div>
+    <label class="switch">
+      <input type="checkbox" data-critical-only />
+      <span>Critical only</span>
+    </label>
+  </div>
+  <ul class="list card">
+    {
+      rules.map((rule) => (
+        <li data-kind={rule.kind} data-critical={rule.severity === "critical" ? "true" : "false"}>
+          <a class="row" href={href(rule.kind, rule.folder)}>
+            <span class="text">
+              <span class="title">{rule.title}</span>
+              <span class="summary">{rule.summary}</span>
+            </span>
+            <code>{rule.name}</code>
+            {rule.severity === "critical" && <span class="badge">Critical</span>}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="empty muted" hidden>No checks match.</p>
 </section>
 
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>("#rules [role=tab]")];
+  const critical = document.querySelector<HTMLInputElement>("[data-critical-only]")!;
+  const rows = [...document.querySelectorAll<HTMLLIElement>("#rules .list li")];
+  const empty = document.querySelector<HTMLElement>("#rules .empty")!;
+  let kind = "all";
+  const apply = () => {
+    let shown = 0;
+    for (const row of rows) {
+      const visible = (kind === "all" || row.dataset.kind === kind) && (!critical.checked || row.dataset.critical === "true");
+      row.hidden = !visible;
+      if (visible) shown++;
+    }
+    empty.hidden = shown > 0;
+  };
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => {
+      kind = tab.dataset.kind ?? "all";
+      for (const t of tabs) t.setAttribute("aria-selected", String(t === tab));
+      apply();
+    });
+  }
+  critical.addEventListener("change", apply);
+</script>
+
 <style>
-  .group {
-    margin-top: 3rem;
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
   }
-  h3 {
-    margin: 0 0 0.75rem;
+  .tabs {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+  }
+  [role="tab"] {
+    height: 2rem;
+    padding-inline: 0.75rem;
+    font: inherit;
     font-size: var(--text-small);
-    font-weight: 600;
-    color: var(--color-muted);
+    color: var(--fg-light);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
   }
-  ul {
+  [role="tab"][aria-selected="true"] {
+    color: var(--fg);
+    background: var(--surface-3);
+    border-color: var(--border-stronger);
+  }
+  .count {
+    color: var(--fg-muted);
+  }
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    font-size: var(--text-small);
+    color: var(--fg-light);
+    cursor: pointer;
+  }
+  .switch input {
+    appearance: none;
+    position: relative;
+    width: 2.25rem;
+    height: 1.25rem;
+    margin: 0;
+    background: var(--surface-3);
+    border: 1px solid var(--border-stronger);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 150ms;
+  }
+  .switch input::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 0.875rem;
+    height: 0.875rem;
+    background: var(--fg-light);
+    border-radius: 999px;
+    transition: transform 150ms;
+  }
+  .switch input:checked {
+    background: var(--brand-button);
+    border-color: var(--brand-border);
+  }
+  .switch input:checked::after {
+    transform: translateX(1rem);
+    background: #fff;
+  }
+  .list {
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--color-line);
+    overflow: hidden;
+  }
+  li + li {
+    border-top: 1px solid var(--border);
   }
   .row {
     display: grid;
-    grid-template-columns: minmax(11rem, 14rem) minmax(12rem, 1fr) 2fr auto;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
     gap: 1rem;
-    align-items: baseline;
     min-height: 44px;
-    padding: 1rem 0.5rem;
-    border-bottom: 1px solid var(--color-line);
+    padding: 1rem 1.25rem;
     text-decoration: none;
-    transition: background-color 160ms;
+    transition: background-color 150ms;
   }
   .row:hover,
   .row:focus-visible {
-    background: var(--color-surface);
+    background: var(--surface-2);
   }
-  code {
-    color: var(--color-brand);
+  .text {
+    display: grid;
+    gap: 0.125rem;
   }
   .summary {
-    color: var(--color-muted);
+    font-size: var(--text-small);
+    color: var(--fg-lighter);
+  }
+  code {
+    font-size: 0.8125rem;
+    color: var(--brand);
   }
   .badge {
-    font-size: var(--text-small);
-    color: var(--color-danger);
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+    color: var(--danger);
+    border: 1px solid rgba(255, 99, 105, 0.3);
+    border-radius: 999px;
   }
-  @media (max-width: 48rem) {
+  .empty {
+    padding: 1.5rem 0;
+  }
+  @media (max-width: 40rem) {
     .row {
       grid-template-columns: 1fr;
-    }
-    code,
-    .title,
-    .summary,
-    .badge {
-      grid-column: 1;
     }
   }
 </style>
